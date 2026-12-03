@@ -40,6 +40,7 @@ INCLUDE_FILES = [
     "AI使用说明.md",
     "安全合规说明.md",
     "README.md",
+    "现场演示脚本.md",
 ]
 
 # 任何层级里命中就跳过

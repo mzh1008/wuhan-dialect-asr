@@ -110,11 +110,38 @@ def _rm(*paths):
             pass
 
 
+_WARNED = set()
+
+
+def warn_once(key, msg):
+    """同一条警告只打一次，别把日志刷满。"""
+    if key in _WARNED:
+        return
+    _WARNED.add(key)
+    try:
+        print("[warn] " + msg, file=sys.stderr, flush=True)
+    except Exception:
+        pass
+
+
 def log_jsonl(rec):
-    os.makedirs(UPLOAD_ROOT, exist_ok=True)
-    p = os.path.join(UPLOAD_ROOT, "index.jsonl")
-    with open(p, "a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    """写审计日志。**绝不因为写日志失败而让请求失败**：
+    主文件写不进去（被占用 / 权限受限）时退到按天的副本，再不行就只打警告。
+    """
+    try:
+        os.makedirs(UPLOAD_ROOT, exist_ok=True)
+    except OSError:
+        pass
+    line = json.dumps(rec, ensure_ascii=False) + "\n"
+    for name in ("index.jsonl", "index-%s.jsonl" % time.strftime("%Y%m%d")):
+        try:
+            with open(os.path.join(UPLOAD_ROOT, name), "a", encoding="utf-8") as f:
+                f.write(line)
+            return True
+        except OSError:
+            continue
+    warn_once("LOG_FALLBACK", "审计日志写不进去（index.jsonl 被占用或无权限），本条只保留在运行日志里")
+    return False
 
 
 JOB_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{6}$")
