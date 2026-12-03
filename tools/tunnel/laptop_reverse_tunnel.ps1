@@ -37,5 +37,14 @@ while ($true) {
     $code = $LASTEXITCODE
     $lasted = ((Get-Date) - $start).TotalSeconds
     Write-Host ("[tunnel] {0:HH:mm:ss} 断开 (exit={1}, 持续 {2:N0}s)，{3}s 后重连" -f (Get-Date), $code, $lasted, $RetrySec)
+
+    # 连上不到 3 秒就断，通常是服务器上的端口还被上一次的会话占着（bind failed）。
+    # 解决：在服务器上找到占用端口的 sshd 会话并结束它（那条会话就是上一次隧道残留）。
+    if ($lasted -lt 3) {
+        Write-Host ("[tunnel] ⚠ 像是服务器 {0} 端口被残留会话占住。在服务器上执行：" -f $RemotePort)
+        Write-Host ("         ss -lntp | grep ':{0}'      # 找到 pid" -f $RemotePort)
+        Write-Host ("         kill <该 pid>              # 只杀那一条 sshd 会话")
+        Write-Host ("         bash tools/tunnel/free_remote_port.sh {0}   # 或者用这个脚本自动清" -f $RemotePort)
+    }
     Start-Sleep -Seconds $RetrySec
 }
