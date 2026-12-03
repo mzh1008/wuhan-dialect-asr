@@ -36,6 +36,10 @@ INCLUDE_FILES = [
     "相关脚本.txt",
     "requirements.txt",
     "交付说明.md",
+    "交付清单.md",
+    "AI使用说明.md",
+    "安全合规说明.md",
+    "README.md",
 ]
 
 # 任何层级里命中就跳过
