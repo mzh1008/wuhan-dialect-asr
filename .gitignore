@@ -1,0 +1,45 @@
+# ---- 模型与语料（体积大 / 有版权，不进仓库）----
+models/
+Wuhan_Dialect_Scripted_Speech_Corpus/
+wuhan_data.tar.gz
+data/ctc/
+
+# ---- 运行产物、上传音频（隐私）、打包产物 ----
+data/uploads/
+releases/
+logs/
+*.log
+
+# ---- 本机私有配置：口令 / 服务器地址 / 密钥路径 ----
+tools/ops/local.config.json
+
+# ---- 下载的二进制 ----
+tools/cloudflared/
+
+# ---- 端到端测试用的 Edge 临时 profile ----
+_ep*/
+_edgeprof/
+
+# ---- Python / 编辑器 / 智能体工作区 ----
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.workbuddy/
+
+# ---- 根目录开发期临时文件（锚定根目录，避免误伤子目录）----
+/_*.txt
+/_*.json
+/_*.mjs
+/_*.js
+/_*.bin
+
+# ---- 语料版权相关：转写文本 / 标注 / 论文正文，公网仓库不放 ----
+data/swift/
+data/swift_*/
+data/ctc_labels/
+UTTRANSINFO.txt
+UTTRANSINFO.xlsx
+20261103：语料标注.xlsx
+reports/pdf_text/

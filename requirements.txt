@@ -1,0 +1,17 @@
+# 推理环境（Python 3.12）——本机跑模型用
+# 安装：pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple
+# 注意：download.pytorch.org 在国内不可达，torch 请用
+#   pip install torch==2.8.0 --index-url https://mirrors.aliyun.com/pytorch-wheels/cu129
+
+torch==2.8.0
+transformers==4.57.6
+peft==0.22.0
+qwen-asr==0.0.6
+soundfile==0.14.0
+librosa==1.0.1
+numpy
+
+# 系统依赖
+#   ffmpeg（本机：C:\Users\<你>\tools\ffmpeg\bin；服务器不需要）
+#   cloudflared（服务器侧，见 tools/tunnel/server_setup.sh）
+# Web 服务本身只用 Python 标准库 http.server，没有 Flask/FastAPI 依赖。

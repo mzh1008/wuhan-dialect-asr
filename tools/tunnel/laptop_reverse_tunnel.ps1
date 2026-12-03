@@ -1,0 +1,41 @@
+﻿# 本机 → 云服务器 反向隧道：服务器 127.0.0.1:<RemotePort> = 本机 127.0.0.1:<LocalPort>
+# 断线自动重连；只绑服务器回环，不对外暴露（不要开 GatewayPorts）
+#
+# 用法：
+#   powershell -ExecutionPolicy Bypass -File laptop_reverse_tunnel.ps1 -SshHost root@1.2.3.4
+#   powershell -ExecutionPolicy Bypass -File laptop_reverse_tunnel.ps1 -SshHost root@1.2.3.4 -RemotePort 9000
+
+param(
+    [Parameter(Mandatory = $true)][string]$SshHost,
+    [int]$RemotePort = 9000,
+    [int]$LocalPort  = 8010,
+    [string]$KeyFile = "",
+    [int]$RetrySec   = 5
+)
+
+$ErrorActionPreference = "Continue"
+$fwd = "127.0.0.1:${RemotePort}:127.0.0.1:${LocalPort}"
+
+$argList = @(
+    "-N",
+    "-o", "ExitOnForwardFailure=yes",
+    "-o", "ServerAliveInterval=15",
+    "-o", "ServerAliveCountMax=3",
+    "-o", "TCPKeepAlive=yes",
+    "-o", "StrictHostKeyChecking=accept-new",
+    "-R", $fwd
+)
+if ($KeyFile -ne "") { $argList += @("-i", $KeyFile) }
+$argList += $SshHost
+
+Write-Host "[tunnel] 目标: $SshHost   转发: $fwd   (Ctrl+C 结束)"
+
+while ($true) {
+    $start = Get-Date
+    Write-Host ("[tunnel] {0:HH:mm:ss} 连接…" -f $start)
+    & ssh @argList
+    $code = $LASTEXITCODE
+    $lasted = ((Get-Date) - $start).TotalSeconds
+    Write-Host ("[tunnel] {0:HH:mm:ss} 断开 (exit={1}, 持续 {2:N0}s)，{3}s 后重连" -f (Get-Date), $code, $lasted, $RetrySec)
+    Start-Sleep -Seconds $RetrySec
+}

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>武汉方言 · 三层解析</title>
+<style>
+  :root{
+    --bg:#08070F; --panel:#12101C; --panel2:#171426;
+    --line:rgba(160,140,255,.18); --line2:rgba(160,140,255,.30);
+    --violet:#7C5CFF; --cyan:#22D3EE;
+    --t1:#EAE8F5; --t2:#9A96B8; --t3:#6E6A8C;
+    --ok:#34D399; --warn:#F59E0B;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--t1);
+    font:400 14px/1.6 -apple-system,"Segoe UI","Noto Sans SC",system-ui,sans-serif;
+    display:flex; overflow:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:-20%; pointer-events:none;
+    background:
+      radial-gradient(600px 400px at 78% 8%, rgba(124,92,255,.20), transparent 60%),
+      radial-gradient(700px 500px at 12% 92%, rgba(34,211,238,.10), transparent 62%);
+    animation:breathe 20s ease-in-out infinite;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 40%, #000 30%, transparent 78%);
+  }
+  @keyframes breathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+
+  /* ---------- 侧栏 ---------- */
+  aside{
+    width:248px; flex:0 0 248px; height:100%; position:relative; z-index:2;
+    background:linear-gradient(180deg,#0D0B17,#0A0912);
+    border-right:1px solid var(--line); padding:18px 14px; display:flex; flex-direction:column;
+  }
+  .brand{display:flex; gap:10px; align-items:center; padding:2px 6px 16px}
+  .logo{
+    width:30px;height:30px;border-radius:9px;position:relative;
+    background:linear-gradient(135deg,#7C5CFF,#22D3EE);
+    box-shadow:0 0 18px rgba(124,92,255,.55);
+  }
+  .logo::after{content:"";position:absolute;inset:7px;border-radius:4px;border:1.5px solid rgba(8,7,15,.85)}
+  .brand b{font-weight:500;font-size:15px;letter-spacing:.5px}
+  .brand span{display:block;font-size:11px;color:var(--t3);letter-spacing:2px}
+
+  .new{
+    display:flex;align-items:center;gap:8px;justify-content:center;
+    padding:10px;border-radius:12px;cursor:pointer;
+    border:1px solid var(--line2); background:rgba(124,92,255,.10);
+    color:#D9D2FF; font-size:13px; transition:.25s;
+  }
+  .new:hover{background:rgba(124,92,255,.20); box-shadow:0 0 22px rgba(124,92,255,.28)}
+  .sec{margin:20px 6px 8px;font-size:11px;color:var(--t3);letter-spacing:1.6px}
+  .hist{display:flex;flex-direction:column;gap:2px;overflow:auto}
+  .hist div{
+    padding:9px 10px;border-radius:10px;color:var(--t2);font-size:13px;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent;
+  }
+  .hist div:hover{background:rgba(255,255,255,.04);color:var(--t1)}
+  .hist div.on{background:rgba(124,92,255,.14);border-color:var(--line2);color:#E4DEFF}
+  .status{margin-top:auto;padding:10px 6px 2px;font-size:11px;color:var(--t3);display:flex;gap:6px;align-items:center}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+  /* ---------- 主区 ---------- */
+  main{flex:1;height:100%;overflow:auto;position:relative;z-index:2;padding:26px 34px 60px}
+  .head{max-width:920px;margin:0 auto 18px}
+  .head h1{font-size:19px;font-weight:500;margin:0 0 4px;letter-spacing:.3px}
+  .head p{margin:0;color:var(--t2);font-size:12.5px}
+  .chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .chip{font-size:11px;color:#B9B2E0;border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+  .chip.hl{color:#22D3EE;border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08)}
+
+  .wrap{max-width:920px;margin:0 auto}
+
+  /* 上传 */
+  .drop{
+    position:relative;border:1.5px dashed var(--line2);border-radius:20px;padding:26px;
+    background:linear-gradient(180deg,rgba(124,92,255,.05),rgba(124,92,255,.01));
+    text-align:center; transition:.3s; overflow:hidden; cursor:pointer;
+  }
+  .drop:hover{border-color:rgba(160,140,255,.6);box-shadow:inset 0 0 40px rgba(124,92,255,.10)}
+  .drop::after{
+    content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(180,160,255,.16),transparent);
+    transform:skewX(-18deg);
+  }
+  .drop:hover::after{animation:sweep 1.2s ease}
+  @keyframes sweep{to{left:120%}}
+  .drop .ico{width:44px;height:44px;margin:0 auto 10px;border-radius:12px;
+    border:1px solid var(--line2);display:grid;place-items:center;color:#B9A8FF;font-size:20px}
+  .drop b{font-weight:500;font-size:14px}
+  .drop small{display:block;color:var(--t3);margin-top:4px;font-size:12px}
+
+  .row{display:flex;gap:12px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .rec{
+    display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);color:#FFD79A;font-size:13px;
+    position:relative;
+  }
+  .rec .ring{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+  .rec.on .ring{animation:pulse 1.2s infinite}
+  .rec.on{border-color:rgba(245,158,11,.8);box-shadow:0 0 24px rgba(245,158,11,.25)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}70%{box-shadow:0 0 0 12px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+  .bars{display:none;gap:3px;align-items:flex-end;height:26px}
+  .rec.on ~ .bars{display:flex}
+  .bars i{display:block;width:3px;background:linear-gradient(180deg,var(--cyan),var(--violet));border-radius:2px;
+    animation:eq .9s ease-in-out infinite}
+  @keyframes eq{0%,100%{height:6px}50%{height:24px}}
+
+  .go{
+    margin-left:auto;padding:10px 22px;border-radius:12px;border:1px solid transparent;cursor:pointer;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BE0);color:#fff;font-size:13.5px;font-weight:500;
+    box-shadow:0 8px 26px rgba(124,92,255,.35); transition:.2s;
+  }
+  .go:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(124,92,255,.5)}
+  .go:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+  /* 解析中 */
+  .parsing{margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--panel);display:none;position:relative;overflow:hidden}
+  .parsing.on{display:block}
+  .parsing::before{
+    content:"";position:absolute;left:0;top:0;height:2px;width:30%;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    animation:scan 1.4s linear infinite;
+  }
+  @keyframes scan{0%{left:-30%}100%{left:100%}}
+  .steps{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .step{flex:1;min-width:120px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.02);color:var(--t3);font-size:12.5px;display:flex;gap:8px;align-items:center;
+    transition:.35s}
+  .step .n{width:18px;height:18px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:10px}
+  .step.act{color:#E6E0FF;border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.12);box-shadow:0 0 20px rgba(124,92,255,.18) inset}
+  .step.act .n{border-color:var(--violet);background:var(--violet);color:#fff}
+  .step.done{color:#C9F7E6;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+  .step.done .n{border-color:var(--ok);background:var(--ok);color:#062018}
+  .spec{display:flex;gap:3px;align-items:flex-end;height:34px}
+  .spec i{display:block;flex:1;border-radius:2px;background:linear-gradient(180deg,rgba(124,92,255,.85),rgba(34,211,238,.55));
+    animation:eq2 1s ease-in-out infinite}
+  @keyframes eq2{0%,100%{height:8%}50%{height:100%}}
+
+  /* 结果 */
+  .res{margin-top:18px;display:none;flex-direction:column;gap:14px}
+  .res.on{display:flex}
+  .card{
+    border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--panel);
+    position:relative;overflow:hidden;opacity:0;transform:translateY(14px);
+    animation:rise .55s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes rise{to{opacity:1;transform:none}}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,var(--violet),transparent)}
+  .card h3{margin:0 0 8px;font-size:12px;color:var(--t3);font-weight:400;letter-spacing:1.4px}
+  .card .big{font-size:22px;letter-spacing:1px;line-height:1.5}
+  .card.m .big{color:#EFEEF8}
+  .card.p .big{color:#B9E9FF}
+  .card.i .big{font-family:"Segoe UI",-apple-system,sans-serif;font-size:20px;color:#DCD6FF;word-spacing:2px}
+  .card.i sup{color:var(--cyan);font-size:.62em}
+
+  /* 逐字表 */
+  .table{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+  .table .hd,.table .tr{display:grid;grid-template-columns:56px 1.1fr 1.4fr .8fr .8fr 1fr;gap:8px;
+    padding:9px 14px;align-items:center;font-size:12.5px}
+  .table .hd{color:var(--t3);font-size:11px;letter-spacing:1px;background:rgba(255,255,255,.02)}
+  .table .tr{border-top:1px solid rgba(255,255,255,.04)}
+  .table .tr:hover{background:rgba(124,92,255,.06)}
+  .table .ch{font-size:16px}
+  .mono{font-family:"Segoe UI",-apple-system,sans-serif;color:#CFC7FF}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;border:1px solid transparent}
+  .p1{color:#C9BFFF;background:rgba(124,92,255,.16);border-color:rgba(124,92,255,.35)}
+  .p2{color:#A9ECF8;background:rgba(34,211,238,.13);border-color:rgba(34,211,238,.32)}
+  .p3{color:#B7F5D8;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.30)}
+  .p4{color:#FFD79A;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.30)}
+  .p0{color:#B4B0CC;background:rgba(180,176,204,.10);border-color:rgba(180,176,204,.25)}
+  .src{color:var(--t3);font-size:11.5px}
+
+  .foot{max-width:920px;margin:18px auto 0;color:var(--t3);font-size:11.5px;display:flex;gap:10px;flex-wrap:wrap}
+  .foot b{color:#8E88AE;font-weight:400}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <div class="logo"></div>
+    <div><b>武汉方言</b><span>三层解析</span></div>
+  </div>
+  <div class="new" onclick="location.reload()">＋ 新的解析</div>
+  <div class="sec">最近</div>
+  <div class="hist">
+    <div class="on">北京的旧书市场在哪儿</div>
+    <div>人为么斯会有名字</div>
+    <div>做装饰类的生意在哪里拿货</div>
+    <div>冰心译图书选自哪儿</div>
+    <div>拍马屁的由来</div>
+  </div>
+  <div class="status"><span class="dot"></span>推理服务在线 · 队列 0</div>
+</aside>
+
+<main>
+  <div class="head">
+    <h1>一条方言音频，三层解析</h1>
+    <p>武汉话 → ① 方言汉字 ② 普通话 ③ IPA（含调值）。调值口径 fixed-v1：规范读音，不反映个人音高。</p>
+    <div class="chips">
+      <span class="chip hl">wav</span><span class="chip">mp3</span><span class="chip">m4a</span>
+      <span class="chip">webm</span><span class="chip">≤ 10 秒</span><span class="chip">单卡串行</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="drop" id="drop">
+      <div class="ico">↑</div>
+      <b>拖入音频，或点击选择文件</b>
+      <small>支持 wav / mp3 / m4a / webm，单条不超过 10 秒</small>
+    </div>
+
+    <div class="row">
+      <div class="rec" id="rec"><span class="ring"></span>按下录音</div>
+      <div class="bars" id="bars"></div>
+      <button class="go" id="go">开始解析</button>
+    </div>
+
+    <div class="parsing" id="parsing">
+      <div class="steps">
+        <div class="step" id="s1"><span class="n">1</span>解码音频</div>
+        <div class="step" id="s2"><span class="n">2</span>方言汉字</div>
+        <div class="step" id="s3"><span class="n">3</span>普通话</div>
+        <div class="step" id="s4"><span class="n">4</span>IPA + 调值</div>
+      </div>
+      <div class="spec" id="spec"></div>
+    </div>
+
+    <div class="res" id="res">
+      <div class="card m" style="animation-delay:.02s">
+        <h3>① 方言汉字</h3>
+        <div class="big">北京的旧书市场在哪儿</div>
+      </div>
+      <div class="card p" style="animation-delay:.14s">
+        <h3>② 普通话</h3>
+        <div class="big">北京的旧书市场在哪儿</div>
+      </div>
+      <div class="card i" style="animation-delay:.26s">
+        <h3>③ IPA · fixed-v1</h3>
+        <div class="big" id="ipa"></div>
+      </div>
+      <div class="table">
+        <div class="hd"><span>字</span><span>音段</span><span></span><span>调类</span><span>调值</span><span>来源</span></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span><b>音频</b> 仅用于本次转写与测试，保留 7 天后自动删除</span>
+      <span><b>调值</b> 规范读音（55/212/42/35），不反映变调与个人音域</span>
+    </div>
+  </div>
+</main>
+
+<script>
+const SYL = [
+  ["北","pɤ","阳平","212","入声表",1],
+  ["京","tɕin","阴平","55","普通话调类",1],
+  ["的","ti","轻声","","虚词表",0],
+  ["旧","tɕiou","去声","35","普通话调类",4],
+  ["书","ɕy","阴平","55","普通话调类",1],
+  ["市","sɿ","去声","35","普通话调类",4],
+  ["场","tsʰaŋ","上声","42","普通话调类",3],
+  ["在","tsai","去声","35","普通话调类",4],
+  ["哪儿","laɚ","上声","42","普通话调类",3]
+];
+const PILL = {1:"p1",2:"p2",3:"p3",4:"p4",0:"p0"};
+
+// 逐字表
+const rows = document.getElementById("rows");
+SYL.forEach(s=>{
+  const d = document.createElement("div");
+  d.className = "tr";
+  d.innerHTML = `<span class="ch">${s[0]}</span><span class="mono">${s[1]}</span>`+
+    `<span class="src">${s[0].length>1?"合音/儿化":""}</span>`+
+    `<span><span class="pill ${PILL[s[5]]}">${s[2]}</span></span>`+
+    `<span class="mono">${s[3]||"—"}</span><span class="src">${s[4]}</span>`;
+  rows.appendChild(d);
+});
+
+// IPA 逐音节点亮（每次出结果时重放）
+const ipaBox = document.getElementById("ipa");
+function buildIpa(){
+  ipaBox.innerHTML = "";
+  const spans = SYL.map(s=>{
+    const el = document.createElement("span");
+    const tone = s[3] ? s[3].split("").map(c=>"<sup>"+c+"</sup>").join("") : "";
+    el.innerHTML = s[1] + tone;
+    el.style.opacity = 0;
+    el.style.transition = "opacity .35s";
+    el.style.marginRight = "8px";
+    ipaBox.appendChild(el);
+    return el;
+  });
+  return spans;
+}
+function revealIpa(){
+  const spans = buildIpa();
+  spans.forEach((el,i)=>setTimeout(()=>{el.style.opacity = 1;}, 60 + i*95));
+}
+
+// 频谱条
+const spec = document.getElementById("spec");
+for(let i=0;i<56;i++){
+  const b = document.createElement("i");
+  b.style.animationDelay = (i*37%900)+"ms";
+  b.style.animationDuration = (700 + (i*13%500)) + "ms";
+  spec.appendChild(b);
+}
+
+// 录音波形
+const bars = document.getElementById("bars");
+for(let i=0;i<28;i++){
+  const b = document.createElement("i");
+  b.style.animationDelay = (i*61%900)+"ms";
+  b.style.animationDuration = (600+(i*17%400))+"ms";
+  bars.appendChild(b);
+}
+
+// 录音开关（假）
+const rec = document.getElementById("rec");
+rec.onclick = ()=>{ rec.classList.toggle("on");
+  rec.lastChild.textContent = rec.classList.contains("on") ? "录音中 · 再按停止" : "按下录音"; };
+
+// 解析流程（假，用于演示节奏）
+const go = document.getElementById("go");
+const steps = ["s1","s2","s3","s4"].map(id=>document.getElementById(id));
+go.onclick = ()=>{
+  go.disabled = true;
+  document.getElementById("res").classList.remove("on");
+  document.getElementById("parsing").classList.add("on");
+  steps.forEach(s=>s.className="step");
+  const seq = [[0,480],[1,1400],[2,700],[3,900]];
+  let t = 0, i = 0;
+  (function next(){
+    if(i>0) steps[i-1].className = "step done";
+    if(i>=4){
+      setTimeout(()=>{
+        document.getElementById("parsing").classList.remove("on");
+        document.getElementById("res").classList.add("on");
+        revealIpa();
+        go.disabled = false;
+      }, 260);
+      return;
+    }
+    steps[i].className = "step act";
+    t += seq[i][1];
+    i++;
+    setTimeout(next, seq[i-1][1]);
+  })();
+};
+</script>
+</body>
+</html>

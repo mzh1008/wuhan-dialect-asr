@@ -1,0 +1,27 @@
+# 服务器侧：把 cloudflared 常驻（放在 /etc/systemd/system/cloudflared-wh.service）
+# 前提：反向隧道已经把本机 8010 映射到服务器 127.0.0.1:9000
+#
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now cloudflared-wh
+#   journalctl -u cloudflared-wh -f      # 看启动日志里打印的 https://xxx.trycloudflare.com
+#
+# 有域名的话把 ExecStart 换成 named tunnel：
+#   ExecStart=/usr/local/bin/cloudflared tunnel run --url http://127.0.0.1:9000 wh
+# 这样地址永久固定，不会随重启变化。
+
+[Unit]
+Description=Cloudflare Tunnel for Wuhan dialect ASR (origin = local laptop via ssh -R)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 快速隧道：URL 每次启动都会变，看日志拿新地址
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:9000
+Restart=always
+RestartSec=5
+# 给 cloudflared 一个稳定的家目录（token/证书放这里）
+Environment=HOME=/root
+
+[Install]
+WantedBy=multi-user.target

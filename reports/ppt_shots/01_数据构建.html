@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{
+  background:
+    radial-gradient(900px 600px at 78% 6%, rgba(124,92,255,.22), transparent 62%),
+    radial-gradient(760px 520px at 10% 96%, rgba(34,211,238,.12), transparent 62%),
+    #08070F;
+  font-family:"Cascadia Mono","Consolas","Sarasa Mono SC","Microsoft YaHei",monospace;
+  display:flex;align-items:center;justify-content:center;
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.026) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.026) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(circle at 50% 45%,#000 32%,transparent 80%)}
+.win{width:1440px;height:790px;border:1px solid rgba(160,140,255,.22);border-radius:16px;
+  background:rgba(13,11,23,.94);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(124,92,255,.12);
+  overflow:hidden;display:flex;flex-direction:column;position:relative;z-index:2}
+.bar{height:46px;display:flex;align-items:center;gap:8px;padding:0 16px;
+  background:linear-gradient(180deg,#16132A,#100E1C);border-bottom:1px solid rgba(160,140,255,.14)}
+.dot{width:11px;height:11px;border-radius:50%}
+.d1{background:#FF5F57}.d2{background:#FEBC2E}.d3{background:#28C840}
+.title{margin-left:14px;font-size:13px;color:#8B86AC;letter-spacing:.5px}
+.tag{margin-left:auto;font-size:12px;color:#B9B2E0;border:1px solid rgba(160,140,255,.28);
+  border-radius:99px;padding:3px 12px;background:rgba(124,92,255,.10)}
+.body{padding:18px 30px;font-size:17px;line-height:1.62;color:#D9D5EC;overflow:hidden;
+  flex:1;display:flex;flex-direction:column;justify-content:center}
+.p{color:#6E6A8C}
+.g{color:#34D399}.b{color:#7CB6FF}.v{color:#C0AEFF}.c{color:#5FD8EE}
+.y{color:#F5C24B}.r{color:#FF8E8E}.m{color:#9A96B8}
+h4{font-size:15px;color:#8B86AC;font-weight:400;letter-spacing:2px;margin:14px 0 6px}
+pre{font-family:inherit;white-space:pre;font-size:16.5px;line-height:1.55}
+.hl{background:rgba(124,92,255,.14);border-radius:4px;padding:0 3px}
+</style></head><body>
+<div class="win"><div class="bar"><span class="dot d1"></span><span class="dot d2"></span>
+<span class="dot d3"></span><span class="title">bash — 训练数据构建</span><span class="tag">DSW · A10</span></div>
+<div class="body"><pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> ls -lh data/swift/</pre>
+<pre>total 2.9M
+-rw-rw-rw- 1 root root 169K Nov 19 22:09 asr_char_dev.jsonl
+-rw-rw-rw- 1 root root 168K Nov 19 22:09 asr_char_test.jsonl
+-rw-rw-rw- 1 root root 1.1M Nov 19 22:09 asr_char_train.jsonl
+-rw-rw-rw- 1 root root 174K Nov 19 22:09 asr_ipa_dev.jsonl
+-rw-rw-rw- 1 root root 173K Nov 19 22:09 asr_ipa_test.jsonl
+-rw-rw-rw- 1 root root 1.2M Nov 19 22:09 asr_ipa_train.jsonl</pre>
+<pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> wc -l data/swift/asr_char_train.jsonl data/swift/asr_char_dev.jsonl data/swift/asr_char_test.jsonl</pre>
+<pre>   3899 data/swift/asr_char_train.jsonl      ← 8 位说话人
+    592 data/swift/asr_char_dev.jsonl        ← G0579
+    591 data/swift/asr_char_test.jsonl       ← G0580（验收专用）
+   5082 total</pre>
+<pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> sed -n &#x27;1,16p&#x27; tools/build_asr_dataset.py</pre>
+<pre># -*- coding: utf-8 -*-
+&quot;&quot;&quot;只用原始语料（UTTRANSINFO.txt + WAV）构建 ASR 训练数据。
+
+为什么单独写一个：
+  原始语料的 TRANSCRIPTION 与标注表里的完全一致（5082/5082 逐字核验过），
+  所以&quot;audio -&gt; 武汉方言汉字&quot;这条训练线**不依赖任何外部标注工作**，现在就能跑。
+
+输入：Wuhan_Dialect_Scripted_Speech_Corpus/{UTTRANSINFO.txt, WAV/&lt;SPK&gt;/*.wav}
+输出：data/swift_text/{train,dev,test}.jsonl（ms-swift 多模态 SFT 格式）
+&quot;&quot;&quot;</pre></div></div></body></html>

@@ -1,0 +1,9 @@
+{
+  "_说明": "复制成 local.config.json 再填自己的值；local.config.json 不会进 git",
+  "password": "<站点访问口令>",
+  "sshHost": "root@<你的云服务器IP>",
+  "keyFile": "C:/Users/<你>/.ssh/wh_server",
+  "publicUrl": "https://<你的隧道域名>",
+  "pythonExe": "<装了 torch 的 python，如 C:/Users/you/miniconda3/envs/wh_asr/python.exe>",
+  "ffmpegBin": "<ffmpeg 所在目录，留空则用系统 PATH>"
+}

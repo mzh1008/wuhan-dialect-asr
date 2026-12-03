@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>武汉方言 · 三层解析</title>
+<style>
+  :root{--bg:#08070F;--panel:#12101C;--panel2:#0D0B17;--line:rgba(160,140,255,.18);--line2:rgba(160,140,255,.34);
+        --violet:#7C5CFF;--cyan:#22D3EE;--t1:#EAE8F5;--t2:#9A96B8;--t3:#6E6A8C;
+        --ok:#34D399;--warn:#F59E0B;--err:#F87171}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--t1);overflow:hidden;
+    font:400 14px/1.6 -apple-system,"Segoe UI","Noto Sans SC",system-ui,sans-serif;display:flex}
+  body::before{content:"";position:fixed;inset:-20%;pointer-events:none;
+    background:radial-gradient(600px 400px at 78% 8%,rgba(124,92,255,.20),transparent 60%),
+               radial-gradient(700px 500px at 12% 92%,rgba(34,211,238,.10),transparent 62%);
+    animation:breathe 20s ease-in-out infinite}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000 30%,transparent 78%)}
+  @keyframes breathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+
+  /* ---------- 左侧：会话栏 ---------- */
+  aside{width:258px;flex:0 0 258px;height:100%;position:relative;z-index:3;padding:16px 12px;
+    background:linear-gradient(180deg,#0D0B17,#0A0912);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;gap:10px}
+  .brand{display:flex;gap:10px;align-items:center;padding:2px 6px 6px}
+  .logo{width:30px;height:30px;border-radius:9px;position:relative;flex:0 0 30px;
+    background:linear-gradient(135deg,#7C5CFF,#22D3EE);box-shadow:0 0 18px rgba(124,92,255,.55)}
+  .logo::after{content:"";position:absolute;inset:7px;border-radius:4px;border:1.5px solid rgba(8,7,15,.85)}
+  .brand b{font-weight:500;font-size:15px;letter-spacing:.5px}
+  .brand span{display:block;font-size:11px;color:var(--t3);letter-spacing:2px}
+  .newbtn{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;padding:10px;
+    border-radius:11px;cursor:pointer;font-size:13px;color:#DDD8FF;
+    border:1px solid var(--line2);background:rgba(124,92,255,.10);transition:.2s}
+  .newbtn:hover{background:rgba(124,92,255,.2);border-color:rgba(160,140,255,.6)}
+  .newbtn .plus{font-size:15px;line-height:1}
+  .sec{margin:8px 6px 0;font-size:11px;color:var(--t3);letter-spacing:1.6px;
+    display:flex;justify-content:space-between;align-items:center}
+  .sec i{font-style:normal;color:#56516F;letter-spacing:0}
+  .hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+  .item{position:relative;padding:9px 30px 9px 11px;border-radius:10px;cursor:pointer;
+    border:1px solid transparent;transition:.15s}
+  .item:hover{background:rgba(255,255,255,.045)}
+  .item.on{background:rgba(124,92,255,.13);border-color:rgba(124,92,255,.38)}
+  .item .tt{font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item.on .tt{color:var(--t1)}
+  .item .mm{font-size:10.5px;color:#56516F;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .del{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:20px;height:20px;
+    border:0;border-radius:6px;background:transparent;color:#56516F;cursor:pointer;display:none;
+    font-size:14px;line-height:1;padding:0}
+  .item:hover .del,.item.on .del{display:block}
+  .item .del:hover{background:rgba(248,113,113,.16);color:#FF9B9B}
+  .empty{font-size:12px;color:#56516F;padding:10px}
+  .sidediv{height:1px;background:var(--line);margin:2px 4px}
+  .status{padding:8px 6px 2px;font-size:11px;color:var(--t3);display:flex;gap:6px;align-items:center;
+    border-top:1px solid var(--line)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex:0 0 6px}
+  .dot.off{background:var(--err);box-shadow:0 0 8px var(--err)}
+
+  /* ---------- 右侧：消息流 ---------- */
+  main{flex:1;height:100%;position:relative;z-index:2;display:flex;flex-direction:column;min-width:0}
+  .stream{flex:1;overflow:auto;padding:28px 30px 12px}
+  .stream.empty{display:flex;align-items:center;justify-content:center}
+  .stream.empty .wrap{width:100%}
+  .wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .hello{padding:26px 0 4px;text-align:center}
+  .hello .mark{width:52px;height:52px;border-radius:15px;margin:0 auto 16px;position:relative;
+    background:linear-gradient(135deg,#7C5CFF,#22D3EE);box-shadow:0 0 34px rgba(124,92,255,.5)}
+  .hello .mark::after{content:"";position:absolute;inset:12px;border-radius:6px;border:2px solid rgba(8,7,15,.8)}
+  .hello h1{font-size:21px;font-weight:500;margin:0 0 8px;letter-spacing:.3px}
+  .hello p{color:var(--t2);font-size:13px;margin:0 auto;max-width:520px}
+  .chips{display:flex;gap:6px;margin:16px 0 0;flex-wrap:wrap;justify-content:center}
+  .chip{font-size:11px;color:#B9B2E0;border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+  .chip.hl{color:#22D3EE;border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08)}
+
+  .msg{display:flex;gap:10px}
+  .msg .who{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;
+    font-size:11px;color:#B9A8FF;border:1px solid var(--line2);background:rgba(124,92,255,.10)}
+  .msg .body{flex:1;min-width:0}
+  .msg .meta{font-size:11px;color:var(--t3);margin-bottom:6px;display:flex;gap:10px;flex-wrap:wrap}
+  .bubble{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.025);
+    font-size:13.5px;word-break:break-word}
+  .bubble.audio{color:#CFC7FF}
+
+  .card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);
+    position:relative;overflow:hidden;opacity:0;transform:translateY(12px);
+    animation:rise .5s cubic-bezier(.2,.8,.3,1) forwards}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,var(--violet),transparent)}
+  @keyframes rise{to{opacity:1;transform:none}}
+  /* 三张卡错开入场，读起来有节奏（对齐 mockup 的层次感） */
+  .card.m{animation-delay:.02s}
+  .card.p{animation-delay:.10s}
+  .card.i{animation-delay:.18s}
+  .table{animation:rise .55s cubic-bezier(.2,.8,.3,1) .22s both}
+  .card h3{margin:0 0 8px;font-size:12px;color:var(--t3);font-weight:400;letter-spacing:1.4px}
+  .card .big{font-size:22px;letter-spacing:1px;line-height:1.55}
+  .card.p .big{color:#B9E9FF}
+  .card.i .big{font-size:20px;color:#DCD6FF;line-height:1.9;word-break:normal}
+  .card.i span.syl{display:inline-block;white-space:nowrap}
+  .card.i sup{color:var(--cyan);font-size:.62em;vertical-align:.42em;line-height:0}
+  .table{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+  .table .hd,.table .tr{display:grid;grid-template-columns:50px 1.1fr .9fr .8fr 1fr .8fr;gap:8px;
+    padding:9px 14px;align-items:center;font-size:12.5px}
+  .table .hd{color:var(--t3);font-size:11px;letter-spacing:1px;background:rgba(255,255,255,.02)}
+  .table .tr{border-top:1px solid rgba(255,255,255,.04)}
+  .table .tr:hover{background:rgba(124,92,255,.06)}
+  .table .ch{font-size:16px}
+  .mono{color:#CFC7FF}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;border:1px solid transparent}
+  .p1{color:#C9BFFF;background:rgba(124,92,255,.16);border-color:rgba(124,92,255,.35)}
+  .p2{color:#A9ECF8;background:rgba(34,211,238,.13);border-color:rgba(34,211,238,.32)}
+  .p3{color:#B7F5D8;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.30)}
+  .p4{color:#FFD79A;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.30)}
+  .p0{color:#B4B0CC;background:rgba(180,176,204,.10);border-color:rgba(180,176,204,.25)}
+
+  /* 播放条 / 修正栏 / 编辑态 */
+  .player{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .playbtn{font:inherit;font-size:12.5px;color:#CFC7FF;background:rgba(124,92,255,.10);
+    border:1px solid var(--line2);border-radius:99px;padding:5px 14px;cursor:pointer;transition:.15s}
+  .playbtn:hover{background:rgba(124,92,255,.20);color:#fff}
+  .playbtn.on{color:#fff;background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.45)}
+  .playbtn:disabled{opacity:.45;cursor:not-allowed}
+  .fixbar{display:flex;align-items:center;gap:10px;padding:2px 0 6px 4px}
+  .ghost{font:inherit;font-size:12.5px;color:#B9B2E0;background:transparent;
+    border:1px solid var(--line2);border-radius:10px;padding:6px 14px;cursor:pointer;transition:.15s}
+  .ghost:hover{color:#fff;border-color:rgba(160,140,255,.6);background:rgba(124,92,255,.10)}
+  .ghost.danger{color:#FFB4B4;border-color:rgba(248,113,113,.35)}
+  .ghost.danger:hover{color:#fff;border-color:rgba(248,113,113,.75);background:rgba(248,113,113,.14)}
+  .badge{font-size:11.5px;color:#B7F5D8;background:rgba(52,211,153,.12);
+    border:1px solid rgba(52,211,153,.30);border-radius:99px;padding:3px 10px}
+  .edit .fld{display:flex;flex-direction:column;gap:6px}
+  .edit .fld>span{font-size:11.5px;color:var(--t3);letter-spacing:.5px}
+  .edit textarea,.edit .in{font:inherit;font-size:15px;color:#EDE9FF;background:var(--panel2);
+    border:1px solid var(--line2);border-radius:12px;padding:10px 12px;outline:none;width:100%}
+  .edit textarea:focus,.edit .in:focus{border-color:rgba(160,140,255,.75);background:#100D1C}
+  .edit .in{font-size:13px;padding:5px 8px;border-radius:8px;font-family:ui-monospace,Consolas,monospace;
+    min-width:0;box-sizing:border-box}
+  .edit select.in{font-family:inherit;padding:5px 6px;cursor:pointer}
+  .table.edit .rows{max-height:46vh;overflow:auto}   /* 行多时表格内部滚，保存按钮不被挤到屏幕外 */
+  .table.edit .hd,.table.edit .tr{grid-template-columns:44px minmax(0,1fr) 96px minmax(0,.55fr) 1fr 110px}
+  .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    position:sticky;bottom:0;padding:10px 0 6px;z-index:2;
+    background:linear-gradient(180deg,rgba(8,7,15,0),var(--bg) 45%)}
+  .actions .primary{font:inherit;font-size:13px;color:#0A0912;background:linear-gradient(180deg,#B9A8FF,#8E74FF);
+    border:none;border-radius:10px;padding:9px 20px;cursor:pointer;font-weight:600}
+  .actions .primary:disabled{opacity:.6;cursor:default}
+  .actions .note{font-size:11.5px;color:var(--t3)}
+  .actions .note strong{color:#FFD79A;font-weight:600}
+  .empty-row{padding:16px 14px;font-size:12.5px;color:var(--t3);line-height:1.7}
+  .hintline{font-size:12px;color:var(--t3);line-height:1.7}
+  .warnbar.soft{color:#FFD79A;background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.32)}
+
+  .src{color:var(--t3);font-size:11.5px}
+
+  /* 四段状态：上传 → 排队 → 解析 → 完成 */
+  .steps{display:none;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;
+    padding:12px 16px;background:rgba(124,92,255,.05)}
+  .steps.on{display:flex}
+  .step{display:flex;gap:9px;align-items:center;font-size:12.5px;color:var(--t3)}
+  .step .k{width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:1.5px solid rgba(124,92,255,.35)}
+  .step.run{color:#C9BFFF}
+  .step.run .k{border-color:var(--violet);border-top-color:transparent;animation:sp .8s linear infinite}
+  .step.done{color:#9A96B8}
+  .step.done .k{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.25);position:relative}
+  .step.done .k::after{content:"✓";position:absolute;inset:-6px 0 0 1px;font-size:9px;color:#B7F5D8}
+  .step.fail{color:#FFC9C9}
+  .step.fail .k{border-color:var(--err);background:rgba(248,113,113,.2)}
+  .step.stop{color:#FFD79A}
+  .step.stop .k{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.18);animation:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .err{padding:10px 14px;border-radius:12px;font-size:13px;color:#FFC9C9;
+    background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.35);display:none}
+  .err.on{display:block}
+  .err.soft{color:#FFD79A;background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.35)}
+  .err.ok{color:#B7F5D8;background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.30)}
+  .dim{color:var(--t3);font-size:14px;letter-spacing:0}
+  .warnbar{padding:9px 14px;border-radius:12px;font-size:12.5px;color:#FFD79A;
+    background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.3);display:none}
+  .warnbar.on{display:block}
+
+  /* ---------- 底部输入区 ---------- */
+  .composer{flex:0 0 auto;padding:10px 30px 16px;position:relative;z-index:2}
+  .composer .inner{max-width:880px;margin:0 auto}
+  .drop{position:relative;border:1.5px dashed var(--line2);border-radius:16px;padding:14px 18px;text-align:center;
+    background:linear-gradient(180deg,rgba(124,92,255,.05),rgba(124,92,255,.01));transition:.3s;
+    overflow:hidden;cursor:pointer}
+  .drop:hover,.drop.over{border-color:rgba(160,140,255,.65);box-shadow:inset 0 0 40px rgba(124,92,255,.12)}
+  .drop::after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(180,160,255,.16),transparent);transform:skewX(-18deg)}
+  .drop:hover::after{animation:sweep 1.2s ease}
+  @keyframes sweep{to{left:120%}}
+  .drop b{font-weight:500;font-size:13px}
+  .drop small{display:block;color:var(--t3);margin-top:3px;font-size:11.5px}
+  .row{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap}
+  .rec{display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);color:#FFD79A;font-size:13px}
+  .rec .ring{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+  .rec.on{border-color:rgba(245,158,11,.8);box-shadow:0 0 24px rgba(245,158,11,.25)}
+  .rec.on .ring{animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}70%{box-shadow:0 0 0 12px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+  .go{margin-left:auto;padding:10px 22px;border-radius:11px;border:0;cursor:pointer;color:#fff;font-size:13.5px;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BE0);box-shadow:0 8px 26px rgba(124,92,255,.35);transition:.2s}
+  .go:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 32px rgba(124,92,255,.5)}
+  .go:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .foot{max-width:880px;margin:8px auto 0;color:#56516F;font-size:11px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .foot b{color:#7C7794;font-weight:400}
+
+  /* ---------- 窄屏 ---------- */
+  .burger{display:none;position:fixed;left:10px;top:10px;z-index:9;width:34px;height:34px;border-radius:9px;
+    border:1px solid var(--line2);background:rgba(13,11,23,.9);color:#B9A8FF;cursor:pointer;font-size:15px}
+  @media (max-width:820px){
+    aside{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:.25s;box-shadow:0 0 40px #000}
+    aside.open{transform:none}
+    .burger{display:block}
+    .stream{padding:52px 14px 8px}
+    .composer{padding:8px 14px 12px}
+    .table .hd,.table .tr{grid-template-columns:38px 1fr .8fr .7fr;font-size:12px}
+    .table .hd span:nth-child(5),.table .hd span:nth-child(6),
+    .table .tr span:nth-child(5),.table .tr span:nth-child(6){display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="burger" id="burger" aria-label="会话列表">☰</button>
+
+<aside id="side">
+  <div class="brand"><div class="logo"></div><div><b>武汉方言</b><span>三层解析</span></div></div>
+  <button class="newbtn" id="newbtn"><span class="plus">＋</span> 新建解析</button>
+  <div class="sec"><span>历史记录</span><i id="cnt"></i></div>
+  <div class="hist" id="hist"></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">检查服务…</span></div>
+</aside>
+
+<main>
+  <div class="stream" id="stream"><div class="wrap" id="wrap"></div></div>
+
+  <div class="composer"><div class="inner">
+    <div class="drop" id="drop">
+      <b>拖入音频，或点击选择文件</b>
+      <small id="hint">支持 wav / mp3 / m4a / webm，单条不超过 10 秒</small>
+      <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg,.flac" hidden>
+    </div>
+    <div class="row">
+      <div class="rec" id="rec"><span class="ring"></span><span id="rectxt">按下录音</span></div>
+      <button class="go" id="go" disabled>开始解析</button>
+    </div>
+    <div class="foot">
+      <span><b>音频</b> 仅用于本次转写；未修正的 7 天后删除，提交过修正的会保留用于改进模型</span>
+      <span><b>调值</b> 55/212/42/35，规范读音</span>
+      <span><b>版本</b> <span id="ver">—</span></span>
+    </div>
+  </div></div>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PILL = {"阴平":"p1","阳平":"p2","上声":"p3","去声":"p4","轻声":"p0","合音":"p0"};
+// fixed-v1 规范调值：调类一改，调值自动跟着填（还能再手改）
+const TONE_VALUES = {"阴平":"55","阳平":"212","上声":"42","去声":"35","轻声":"","合音":""};
+const TONE_OPTS = ["阴平","阳平","上声","去声","轻声","合音"]
+  .map(t=>`<option value="${t}">${t}</option>`).join("") + `<option value="">（无）</option>`;
+const SUP = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵"};
+const KEY = "wh_sessions_v1";
+const LIMIT = 30;
+
+let picked = null, recorder = null, chunks = [], busy = false;
+let sessions = [], activeId = null;
+
+/* ---------- 存储 ---------- */
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    const o = raw ? JSON.parse(raw) : null;
+    sessions = (o && Array.isArray(o.sessions)) ? o.sessions : [];
+    activeId = (o && o.activeId) || (sessions[0] ? sessions[0].id : null);
+  }catch(e){ sessions = []; activeId = null; }
+  if(activeId && !sessions.some(s=>s.id===activeId)) activeId = sessions[0] ? sessions[0].id : null;
+}
+function save(){
+  try{
+    while(sessions.length > LIMIT) sessions.pop();
+    localStorage.setItem(KEY, JSON.stringify({sessions, activeId}));
+  }catch(e){ /* 配额满就只留元信息，不阻断使用 */
+    try{ localStorage.setItem(KEY, JSON.stringify({sessions: sessions.slice(0,8), activeId})); }catch(_){}
+  }
+}
+const nowStr = ts => {
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2,"0");
+  return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+/* ---------- 健康检查 ---------- */
+fetch("/api/health").then(r=>r.json()).then(h=>{
+  $("stat").textContent = `服务在线 · 队列 ${h.queue}`;
+  $("hint").textContent = `支持 wav / mp3 / m4a / webm，单条不超过 ${h.max_seconds} 秒`;
+  $("ver").textContent = `${h.version} / ${h.backend} / ${h.tone_spec||"fixed-v1"}`;
+}).catch(()=>{ $("dot").classList.add("off"); $("stat").textContent = "服务离线"; });
+
+/* ---------- 侧栏渲染 ---------- */
+function renderSide(){
+  const h = $("hist"); h.innerHTML = "";
+  if(!sessions.length){
+    h.innerHTML = '<div class="empty">还没有记录。左侧「新建解析」开始第一条。</div>';
+  }else{
+    sessions.forEach(s=>{
+      const d = document.createElement("div");
+      d.className = "item" + (s.id===activeId ? " on" : "");
+      d.innerHTML = `<div class="tt"></div><div class="mm"></div>
+        <button class="del" title="删除这条记录">×</button>`;
+      d.querySelector(".tt").textContent = s.title || "(未识别)";
+      d.querySelector(".mm").textContent = nowStr(s.ts) + (s.result ? " · 已完成" : " · 待解析");
+      d.onclick = e => {
+        if(e.target.classList.contains("del")) return;
+        activeId = s.id; save(); renderSide(); renderMain(); closeSide();
+      };
+      d.querySelector(".del").onclick = e => {
+        e.stopPropagation();
+        sessions = sessions.filter(x=>x.id!==s.id);
+        if(activeId===s.id) activeId = sessions[0] ? sessions[0].id : null;
+        save(); renderSide(); renderMain();
+      };
+      h.appendChild(d);
+    });
+  }
+  $("cnt").textContent = sessions.length ? sessions.length + " 条" : "";
+}
+
+/* ---------- 主区渲染 ---------- */
+function el(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls;
+  if(txt!==undefined) e.textContent = txt; return e; }
+
+let editingId = null;   // 正在修正的会话 id
+let draft = null;       // 修正草稿（三层）
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function sups(v){ return (v||"").split("").map(c=>`<sup>${SUP[c]||c}</sup>`).join(""); }
+function ipaLine(syls){ return (syls||[]).map(sy=>`<span class="syl">${esc(sy.音段)}${sups(sy.调值)}</span>`).join(" "); }
+function calcIpa(syls){ return (syls||[]).map(sy=>(sy.音段||"")+(sy.调值||"")).join(" "); }
+
+/* 播放条：任何一条音频（包括没识别出来的）都能回放 */
+function playerEl(jobId){
+  const box = el("div","player");
+  const btn = el("button", "playbtn", "▶ 播放这条音频");
+  const au = document.createElement("audio");
+  au.preload = "none";
+  au.src = "/api/audio/" + encodeURIComponent(jobId);
+  btn.onclick = ()=>{ if(au.paused) au.play(); else au.pause(); };
+  au.onplay  = ()=>{ btn.textContent = "⏸ 暂停"; btn.classList.add("on"); };
+  au.onpause = ()=>{ btn.textContent = "▶ 播放这条音频"; btn.classList.remove("on"); };
+  au.onended = ()=>{ btn.textContent = "▶ 播放这条音频"; btn.classList.remove("on"); };
+  au.onerror = ()=>{ btn.textContent = "音频已不可用"; btn.disabled = true; };
+  box.append(btn, au);
+  return box;
+}
+
+function userMsg(s, wrap){
+  const u = el("div","msg");
+  u.innerHTML = `<div class="who">你</div><div class="body">
+      <div class="meta"></div><div class="bubble audio"></div></div>`;
+  u.querySelector(".meta").textContent =
+    nowStr(s.ts) + (s.audio && s.audio.sec ? ` · ${s.audio.sec.toFixed(2)} s` : "");
+  const names = [s.audio && s.audio.name,
+                 s.audio && s.audio.size ? (s.audio.size/1024).toFixed(0)+" KB" : ""].filter(Boolean);
+  u.querySelector(".bubble").textContent = names.length ? names.join(" · ") : "已提交音频";
+  const jid = (s.result && s.result.job_id) || (s.failed && s.failed.job_id);
+  if(jid) u.querySelector(".body").appendChild(playerEl(jid));
+  wrap.appendChild(u);
+}
+
+function headMeta(s){
+  const j = s.result || {};
+  return [
+    j.audio_sec ? j.audio_sec.toFixed(2) + " s 音频" : "",
+    (j.elapsed_ms || 0) + " ms",
+    j.job_id ? "job " + j.job_id.slice(0, 8) : "",
+    s.fixed ? "已修正 · 音频永久保留" : "",
+    s.doneAt ? nowStr(s.doneAt) : ""
+  ].filter(Boolean).join(" · ");
+}
+
+function renderMain(){
+  const wrap = $("wrap"); wrap.innerHTML = "";
+  $("stream").classList.remove("empty");
+  const s = sessions.find(x=>x.id===activeId);
+
+  if(!s || (!s.result && !s.failed)){
+    $("stream").classList.add("empty");
+    const hello = el("div","hello");
+    hello.innerHTML = `<div class="mark"></div><h1>一条方言音频，三层解析</h1>
+      <p>武汉话 → ① 方言汉字 ② 普通话 ③ IPA（含调值）。调值口径 fixed-v1：规范读音，不反映个人音高。</p>
+      <div class="chips"><span class="chip hl">wav</span><span class="chip">mp3</span>
+      <span class="chip">m4a</span><span class="chip">webm</span>
+      <span class="chip" id="maxsec">≤ 10 秒</span></div>`;
+    wrap.appendChild(hello);
+    return;
+  }
+
+  userMsg(s, wrap);
+  if(editingId === s.id) return renderEdit(s, wrap);   // 编辑优先：失败样本也要能补录
+  if(s.failed) return renderFailed(s, wrap);
+  return renderResult(s, wrap);
+}
+
+/* 没识别出来：提示 + 回放 + 可手工补录 */
+function renderFailed(s, wrap){
+  const a = el("div","msg");
+  a.innerHTML = `<div class="who">解</div><div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="meta"></div>
+      <div class="warnbar on soft"></div>
+      <div class="hintline">这条没听出内容。你可以把听到的写下来——<strong>模型失败但有人工答案的样本，对微调最有价值</strong>。</div>
+    </div>`;
+  a.querySelector(".meta").textContent = headMeta(s);
+  a.querySelector(".warnbar").textContent = s.failed.message || "没识别出来";
+  wrap.appendChild(a);
+  const bar = el("div","fixbar");
+  bar.innerHTML = `<button class="ghost" id="fix">✎ 补录/修正</button>
+                   <button class="ghost danger" id="del">删除这条音频</button>`;
+  bar.querySelector("#fix").onclick = ()=> startEdit(s);
+  bar.querySelector("#del").onclick = ()=> delAudio(s);
+  wrap.appendChild(bar);
+}
+
+function renderResult(s, wrap){
+  const j = s.result;
+  const a = el("div","msg");
+  a.innerHTML = `<div class="who">解</div><div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="meta"></div>
+      <div class="card m"><h3>① 方言汉字</h3><div class="big"></div></div>
+      <div class="card p"><h3>② 普通话</h3><div class="big"></div></div>
+      <div class="card i"><h3>③ IPA · ${s.result.tone_spec || "fixed-v1"}</h3><div class="big"></div></div>
+      <div class="table"><div class="hd"><span>字</span><span>音段</span><span>调类</span><span>调值</span><span>来源</span><span>备注</span></div><div class="rows"></div></div>
+    </div>`;
+  a.querySelector(".meta").textContent = headMeta(s);
+  a.querySelector(".card.m .big").textContent = j.text_dialect || "—";
+  a.querySelector(".card.p .big").textContent = j.text_mandarin || "—";
+  a.querySelector(".card.i .big").innerHTML = (j.syllables && j.syllables.length)
+    ? ipaLine(j.syllables) : `<span class="dim">— 无逐字结果</span>`;
+
+  const rows = a.querySelector(".rows");
+  if(!(j.syllables || []).length){
+    rows.innerHTML = `<div class="empty-row">这条没有逐字结果（未识别或只补录了文本）。</div>`;
+  }
+  (j.syllables||[]).forEach(sy=>{
+    const tr = el("div","tr");
+    tr.innerHTML = `<span class="ch"></span><span class="mono"></span>
+      <span><span class="pill ${PILL[sy.调类]||"p0"}"></span></span>
+      <span class="mono"></span><span class="src"></span><span class="src"></span>`;
+    tr.children[0].textContent = sy.字 || "";
+    tr.children[1].textContent = sy.音段 || "";
+    tr.children[2].firstChild.textContent = sy.调类 || "—";
+    tr.children[3].textContent = sy.调值 || "—";
+    tr.children[4].textContent = sy.来源 || "";
+    tr.children[5].textContent = sy.备注 ? sy.备注
+      : ((sy.字||"").length>1 ? "合音/儿化" : "");
+    rows.appendChild(tr);
+  });
+  wrap.appendChild(a);
+
+  if(j.demo){
+    wrap.appendChild(el("div","warnbar on","当前是回放模式：返回的是固定示例，与音频内容无关（仅界面联调）。"));
+  }
+  if(Array.isArray(j.warnings) && j.warnings.length){
+    wrap.appendChild(el("div","warnbar on",
+      "提示：" + j.warnings.map(x => typeof x === "string" ? x : JSON.stringify(x)).join("；")));
+  }
+  const bar = el("div","fixbar");
+  bar.innerHTML = `<button class="ghost" id="fix">✎ 修正三层结果</button>
+    ${s.fixed ? `<button class="ghost" id="revert">↺ 回退到模型原答案</button>
+                 <span class="badge">已修正 · 音频永久保留</span>` : ""}
+    <button class="ghost danger" id="del">删除这条音频</button>`;
+  bar.querySelector("#fix").onclick = ()=> startEdit(s);
+  if(s.fixed) bar.querySelector("#revert").onclick = ()=> revertFix(s);
+  bar.querySelector("#del").onclick = ()=> delAudio(s);
+  wrap.appendChild(bar);
+}
+
+/* ---------- 删除这一条音频 ---------- */
+async function delAudio(s){
+  const jobId = (s.result && s.result.job_id) || (s.failed && s.failed.job_id);
+  if(!jobId) return toast("这条没有可删的音频");
+  if(!confirm("删除这条音频？\n原始文件、转写用的 wav、修正记录会一起删掉，不可恢复。")) return;
+  try{
+    const r = await fetch("/api/delete_audio", {
+      method:"POST", credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({job_id: jobId})
+    });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || !j.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+    sessions = sessions.filter(x => x.id !== s.id);
+    if(activeId === s.id) activeId = sessions[0] ? sessions[0].id : null;
+    if(editingId === s.id){ editingId = null; draft = null; }
+    save(); renderSide(); renderMain();
+    toast("已删除这条音频（" + ((j.deleted || []).length) + " 个文件）", true);
+  }catch(e){
+    toast("删除失败：" + e.message);
+  }
+}
+
+/* ---------- 修正 ---------- */
+async function revertFix(s){
+  const jobId = (s.result && s.result.job_id) || "";
+  if(!confirm("回退到模型原答案？\n这条修正会被删除，音频恢复成 7 天后自动清理。")) return;
+  try{
+    const r = await fetch("/api/correct", {
+      method:"POST", credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({job_id: jobId, action: "revert"})
+    });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || !j.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+    if(s.origin){
+      s.result = Object.assign({}, s.result, s.origin);   // 恢复模型原答案
+    }else if(s.originFailed){
+      s.result = null; s.failed = s.originFailed;         // 原来是"没识别出来"的，回到那个状态
+    }
+    s.fixed = false;
+    s.title = ((s.result && s.result.text_dialect) || "(未识别)").slice(0,16);
+    save(); renderSide(); renderMain();
+    toast(j.pinned ? "已回退，但 fix 文件没删掉（权限问题），音频仍永久保留"
+                   : "已回退到模型原答案，音频恢复 7 天保留", true);
+  }catch(e){
+    toast("回退失败：" + e.message);
+  }
+}
+
+function startEdit(s){
+  const j = s.result || {};
+  draft = {
+    text_dialect: j.text_dialect || "",
+    text_mandarin: j.text_mandarin || "",
+    syllables: (j.syllables || []).map(x=>({字:x.字||"", 音段:x.音段||"",
+                                           调类:x.调类||"", 调值:x.调值||"",
+                                           来源:x.来源||"", 备注:x.备注||""})),
+    before: { text_dialect: j.text_dialect || "", text_mandarin: j.text_mandarin || "",
+              syllables: (j.syllables || []).map(x=>({字:x.字||"", 音段:x.音段||"",
+                                                     调类:x.调类||"", 调值:x.调值||"",
+                                                     备注:x.备注||""})) }
+  };
+  editingId = s.id;
+  renderMain();
+  const msgs = $("wrap").querySelectorAll(".msg");
+  const last = msgs[msgs.length - 1];
+  if(last) last.scrollIntoView({block:"start"});
+}
+
+function renderEdit(s, wrap){
+  const a = el("div","msg");
+  a.innerHTML = `<div class="who">解</div><div class="body edit" style="display:flex;flex-direction:column;gap:12px">
+      <div class="meta"></div>
+      <label class="fld"><span>① 方言汉字</span><textarea id="ed-d" rows="2"></textarea></label>
+      <label class="fld"><span>② 普通话</span><textarea id="ed-p" rows="2"></textarea></label>
+      <div class="fld"><span>③ 逐字（音段 / 调类 / 调值 / 备注 都能改，只有"字"只读）</span>
+        <div class="table edit"><div class="hd" style="grid-template-columns:44px minmax(0,1fr) 96px minmax(0,.55fr) 1fr 110px"><span>字</span><span>音段</span><span>调类</span><span>调值</span><span>来源</span><span>备注</span></div><div class="rows"></div></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="save">保存修正</button>
+        <button class="ghost" id="cancel">取消</button>
+        <span class="note">保存后这条音频将<strong>永久保留</strong>在本机，用于以后微调。</span>
+      </div>
+    </div>`;
+  a.querySelector(".meta").textContent = headMeta(s) + " · 修正中";
+  const ed = a.querySelector("#ed-d"), ep = a.querySelector("#ed-p");
+  ed.value = draft.text_dialect; ep.value = draft.text_mandarin;
+
+  const rows = a.querySelector(".rows");
+  if(!draft.syllables.length){
+    rows.innerHTML = `<div class="empty-row">这条没有逐字结果。若你能提供正确文本，填上面两栏保存即可。</div>`;
+  }else{
+    draft.syllables.forEach((sy, i)=>{
+      const tr = el("div","tr");
+      tr.style.gridTemplateColumns = "44px minmax(0,1fr) 96px minmax(0,.55fr) 1fr 110px";
+      tr.innerHTML = `<span class="ch"></span>
+        <span><input class="in mono" data-k="seg" maxlength="12" /></span>
+        <span><select class="in sel" data-k="cls">${TONE_OPTS}</select></span>
+        <span><input class="in mono" data-k="tone" maxlength="3" /></span>
+        <span class="src">${esc(sy.来源||"")}</span>
+        <span><input class="in" data-k="note" maxlength="24" placeholder="可留空" /></span>`;
+      tr.children[0].textContent = sy.字 || "";
+      const iseg = tr.querySelector('[data-k="seg"]');
+      const icls = tr.querySelector('[data-k="cls"]');
+      const itone = tr.querySelector('[data-k="tone"]');
+      const inote = tr.querySelector('[data-k="note"]');
+      iseg.value = sy.音段; itone.value = sy.调值; inote.value = sy.备注 || "";
+      icls.value = TONE_VALUES[sy.调类] !== undefined ? sy.调类 : "";
+      iseg.oninput = ()=>{ draft.syllables[i].音段 = iseg.value.trim(); };
+      itone.oninput = ()=>{ draft.syllables[i].调值 = itone.value.trim(); };
+      inote.oninput = ()=>{ draft.syllables[i].备注 = inote.value.trim(); };
+      icls.onchange = ()=>{
+        draft.syllables[i].调类 = icls.value;
+        // 调类一改，调值按 fixed-v1 规范自动填（还能再手改）
+        const v = TONE_VALUES[icls.value];
+        draft.syllables[i].调值 = v || "";
+        itone.value = v || "";
+      };
+      rows.appendChild(tr);
+    });
+  }
+  wrap.appendChild(a);
+
+  a.querySelector("#cancel").onclick = ()=>{ editingId = null; draft = null; renderMain(); };
+  a.querySelector("#save").onclick = async ()=>{
+    const btn = a.querySelector("#save");
+    btn.disabled = true; btn.textContent = "保存中…";
+    draft.text_dialect = ed.value.trim();
+    draft.text_mandarin = ep.value.trim();
+    const jobId = (s.result && s.result.job_id) || (s.failed && s.failed.job_id);
+    try{
+      const r = await fetch("/api/correct", {
+        method:"POST", credentials:"same-origin",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          job_id: jobId,
+          text_dialect: draft.text_dialect,
+          text_mandarin: draft.text_mandarin,
+          syllables: draft.syllables,
+          before: draft.before,
+          duration_sec: (s.result && s.result.audio_sec) || (s.audio && s.audio.sec) || null
+        })
+      });
+      const j = await r.json().catch(()=>({}));
+      if(!r.ok || !j.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+      // 把修正写回会话
+      if(!s.result){
+        s.result = { job_id: jobId, status:"done", demo:false, elapsed_ms:0, audio_sec:null,
+                      text_dialect: draft.text_dialect, text_mandarin: draft.text_mandarin,
+                      mandarin_changes: [], tone_spec: "fixed-v1", warnings: [],
+                      syllables: draft.syllables, manual: true };
+      }else{
+        s.result.text_dialect = draft.text_dialect;
+        s.result.text_mandarin = draft.text_mandarin;
+        s.result.syllables = draft.syllables.map(x=>({...x}));
+        s.result.ipa = calcIpa(draft.syllables);
+      }
+      s.fixed = true;
+      if(s.failed) s.originFailed = s.failed;   // 记住"原来是没识别出来"，回退时恢复
+      s.failed = null;
+      s.title = (draft.text_dialect || s.title || "").slice(0,16) || "(未命名)";
+      editingId = null; draft = null;
+      save(); renderSide(); renderMain();
+      toast("已保存：这条音频永久保留在本机", true);
+    }catch(e){
+      btn.disabled = false; btn.textContent = "保存修正";
+      toast("保存失败：" + e.message);
+    }
+  };
+}
+
+/* ---------- 交互 ---------- */
+$("newbtn").onclick = ()=>{
+  activeId = null;
+  picked = null; $("go").disabled = true;
+  $("hint").textContent = "支持 wav / mp3 / m4a / webm，单条不超过 10 秒";
+  save(); renderSide(); renderMain();
+  $("stream").scrollTop = 0; closeSide();
+};
+$("burger").onclick = ()=> $("side").classList.toggle("open");
+function closeSide(){ if(window.innerWidth<=820) $("side").classList.remove("open"); }
+
+$("drop").onclick = ()=> $("file").click();
+$("file").onchange = e => { pick(e.target.files[0]); e.target.value = ""; };
+["dragenter","dragover"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("over")}));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.remove("over")}));
+$("drop").addEventListener("drop", e=>{ if(e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+
+function pick(f){
+  if(!f) return;
+  if(f.size > 5*1024*1024) return toast("文件超过 5 MB");
+  picked = f;
+  $("hint").textContent = `已选择：${f.name}（${(f.size/1024).toFixed(0)} KB）`;
+  $("go").disabled = busy;
+}
+
+$("rec").onclick = async ()=>{
+  if(recorder && recorder.state === "recording"){ recorder.stop(); return; }
+  if(!navigator.mediaDevices){
+    return toast(location.protocol === "http:" ?
+      "当前是 http，浏览器不允许录音；请用 https 访问（或本机 localhost 调试）" : "浏览器不支持录音");
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1}});
+    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+    recorder = new MediaRecorder(stream, {mimeType:mime});
+    chunks = [];
+    recorder.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+    recorder.onstop = ()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      $("rec").classList.remove("on"); $("rectxt").textContent = "按下录音";
+      picked = new File([new Blob(chunks,{type:"audio/webm"})], "recording.webm", {type:"audio/webm"});
+      $("hint").textContent = `已录音：${(picked.size/1024).toFixed(0)} KB`;
+      $("go").disabled = busy;
+    };
+    recorder.start();
+    $("rec").classList.add("on"); $("rectxt").textContent = "录音中 · 再按停止";
+  }catch(e){ toast("无法访问麦克风：" + e.message); }
+};
+
+/* 四段状态组件 */
+function stepBox(){
+  const box = el("div","steps on");
+  ["上传音频","排队等待","解析三层","完成"].forEach((t,i)=>{
+    const s = el("div","step" + (i===0?" run":""), t);
+    s.insertBefore(el("span","k"), s.firstChild);
+    box.appendChild(s);
+  });
+  return box;
+}
+function setStep(box, idx, mode){
+  // mode: true=失败(红) / "soft"=中止(黄、不转圈) / 其他=进行中
+  [...box.children].forEach((s,i)=>{
+    let cls = "";
+    if(i < idx) cls = " done";
+    else if(i === idx) cls = mode === true ? " fail" : mode === "soft" ? " stop" : " run";
+    s.className = "step" + cls;
+  });
+}
+
+$("go").onclick = async ()=>{
+  if(!picked || busy) return;
+  busy = true; $("go").disabled = true;
+
+  const wrap = $("wrap"); wrap.innerHTML = "";
+  $("stream").classList.remove("empty");
+  const hello = el("div","hello");
+  hello.innerHTML = `<div class="mark"></div><h1>解析中</h1><p>单条音频串行推理，慢时请等几秒。</p>`;
+  wrap.appendChild(hello);
+  const box = stepBox(); wrap.appendChild(box);
+  const errBox = el("div","err"); wrap.appendChild(errBox);
+  $("stream").scrollTop = 0;
+
+  const t0 = performance.now();
+  setStep(box, 0);
+  const fd = new FormData(); fd.append("audio", picked, picked.name);
+  let stopped = false;
+  const tick = setTimeout(()=>{ if(!stopped) setStep(box, 1); }, 260);
+  const tick2 = setTimeout(()=>{ if(!stopped) setStep(box, 2); }, 1400);
+
+  try{
+    const r = await fetch("/api/transcribe", {method:"POST", body:fd, credentials:"same-origin"});
+    let j = null;
+    try{ j = await r.json(); }catch(_){}
+    if(r.status === 401){ location.href = "/login"; return; }
+    if(!r.ok || !j || j.status === "failed"){
+      const e = (j && j.error) || {};
+      // 带 code：音频类问题（没说话/太短/像编的）用更友好的文案，不显示"解析失败"
+      const err = new Error(e.message || ("HTTP " + r.status));
+      err.code = e.code || "";
+      err.jobId = j && j.job_id || "";
+      throw err;
+    }
+    clearTimeout(tick); clearTimeout(tick2); stopped = true;
+    setStep(box, 3);
+    const ms = performance.now() - t0;
+
+    const rec = {
+      id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      ts: Date.now(),
+      doneAt: Date.now(),
+      title: (j.text_dialect || "").slice(0,16) || "(未识别)",
+      audio: {name: picked.name, size: picked.size, sec: j.audio_sec || null},
+      result: j,
+      // 模型原答案留一份：修正后可以"回退到原答案"
+      origin: { text_dialect: j.text_dialect || "", text_mandarin: j.text_mandarin || "",
+                ipa: j.ipa || "", tone_spec: j.tone_spec || "fixed-v1",
+                syllables: (j.syllables || []).map(x=>({...x})) }
+    };
+    sessions.unshift(rec);
+    activeId = rec.id;
+    save(); renderSide();
+    // 让卡片动画跑一次：先切换当前会话再渲染
+    renderMain();
+    const st = wrap.lastElementChild;
+    if(st) st.scrollIntoView({behavior:"smooth", block:"start"});
+    $("stat").textContent = `服务在线 · 本次 ${Math.round(ms)} ms`;
+  }catch(e){
+    clearTimeout(tick); clearTimeout(tick2); stopped = true;
+    const soft = ["NO_SPEECH", "TOO_SHORT", "HALLUCINATION"].includes(e.code);
+    setStep(box, 2, soft ? "soft" : true);
+    errBox.className = "err on" + (soft ? " soft" : "");
+    errBox.textContent = soft ? e.message : ("解析失败：" + e.message);
+    errBox.classList.add("on");
+    // 失败也留档：能回放、能手工补录（模型失败但有人工答案的样本最有价值）
+    if(e.jobId){
+      const rec = {
+        id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+        ts: Date.now(), doneAt: Date.now(),
+        title: "(未识别)",
+        audio: {name: picked.name, size: picked.size, sec: null},
+        result: null,
+        failed: {code: e.code, message: e.message, job_id: e.jobId}
+      };
+      sessions.unshift(rec);
+      activeId = rec.id;
+      save(); renderSide(); renderMain();
+    }
+  }finally{
+    busy = false;
+    picked = null;                 // 必须重新选一段音频才能再解析
+    $("go").disabled = true;       // 按钮变浅、不可点
+    $("hint").textContent = "支持 wav / mp3 / m4a / webm，单条不超过 10 秒";
+    $("drop").classList.remove("over");
+  }
+};
+
+function toast(m, ok){
+  const t = el("div", ok ? "err on ok" : "err on", m);
+  $("wrap").prepend(t);
+  setTimeout(()=>t.remove(), 4200);
+}
+
+/* ---------- 启动 ---------- */
+load(); renderSide(); renderMain();
+</script>
+</body>
+</html>

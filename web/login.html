@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>武汉方言 · 三层解析 · 访问口令</title>
+<style>
+  :root{--bg:#08070F;--panel:#12101C;--line:rgba(160,140,255,.18);--line2:rgba(160,140,255,.34);
+        --violet:#7C5CFF;--cyan:#22D3EE;--t1:#EAE8F5;--t2:#9A96B8;--t3:#6E6A8C;--err:#F87171}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--t1);display:grid;place-items:center;
+    font:400 14px/1.6 -apple-system,"Segoe UI","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
+  body::before{content:"";position:fixed;inset:-20%;pointer-events:none;
+    background:radial-gradient(620px 420px at 72% 18%,rgba(124,92,255,.22),transparent 62%),
+               radial-gradient(680px 460px at 18% 88%,rgba(34,211,238,.10),transparent 64%);
+    animation:breathe 18s ease-in-out infinite}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(circle at 50% 45%,#000 30%,transparent 78%)}
+  @keyframes breathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+  .card{position:relative;z-index:2;width:380px;padding:30px 28px 26px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(23,20,38,.96),rgba(15,13,26,.96));
+    border:1px solid var(--line2);box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 0 1px rgba(124,92,255,.06) inset}
+  .logo{width:40px;height:40px;border-radius:12px;position:relative;margin-bottom:16px;
+    background:linear-gradient(135deg,#7C5CFF,#22D3EE);box-shadow:0 0 22px rgba(124,92,255,.5)}
+  .logo::after{content:"";position:absolute;inset:9px;border-radius:5px;border:1.6px solid rgba(8,7,15,.85)}
+  h1{font-size:18px;font-weight:500;margin:0 0 6px;letter-spacing:.4px}
+  p{margin:0 0 20px;color:var(--t2);font-size:12.5px}
+  label{display:block;font-size:11.5px;color:var(--t3);letter-spacing:1px;margin-bottom:7px}
+  input{width:100%;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);color:var(--t1);font-size:14px;outline:none;letter-spacing:2px;transition:.2s}
+  input:focus{border-color:rgba(124,92,255,.7);box-shadow:0 0 0 3px rgba(124,92,255,.14)}
+  button{margin-top:14px;width:100%;padding:11px;border-radius:12px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,#7C5CFF,#5B3BE0);color:#fff;font-size:14px;font-weight:500;
+    box-shadow:0 10px 28px rgba(124,92,255,.36);transition:.2s}
+  button:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(124,92,255,.5)}
+  button:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .err{margin-top:12px;color:var(--err);font-size:12.5px;display:none}
+  .err.on{display:block;animation:shake .32s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .tip{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);
+    color:var(--t3);font-size:11.5px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<form class="card" method="POST" action="/api/login" id="f">
+  <div class="logo"></div>
+  <h1>访问口令</h1>
+  <p>这个站点只对受邀者开放。请输入口令后继续。</p>
+  <label for="pw">口令</label>
+  <input id="pw" name="password" type="password" autocomplete="current-password"
+         placeholder="••••••" autofocus required>
+  <button type="submit" id="btn">进入</button>
+  <div class="err" id="err">口令不对，请重试（连续错 5 次会锁 60 秒）</div>
+  <div class="tip">武汉方言 · 三层解析｜调值口径 fixed-v1（规范读音，不反映个人音高）</div>
+</form>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get("e") === "1") document.getElementById("err").classList.add("on");
+document.getElementById("f").addEventListener("submit", () => {
+  const b = document.getElementById("btn");
+  b.disabled = true; b.textContent = "校验中…";
+});
+</script>
+</body>
+</html>
