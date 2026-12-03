@@ -50,6 +50,9 @@ EXCLUDE_DIRS = {
     "ctc",               # 240 MB 的中间产物
     "uploads",           # 用户上传的音频（隐私）
     "pdf_text",
+    # ↓ 语料派生数据：转写文本来自 Magic Data 语料（仅个人非商用），
+    #   不能随交付物分发，否则和 README / 安全合规说明里的声明矛盾
+    "swift", "swift_norm", "swift_text", "swift_ipa_syl", "ctc_labels",
     "_ep2", "_ep3", "_ep4", "_ep5", "_ep6", "_ep7", "_edgeprof",
 }
 EXCLUDE_EXT = {".pyc", ".pyo", ".log", ".zip", ".tar", ".gz", ".safetensors", ".bin", ".pt", ".pth"}
