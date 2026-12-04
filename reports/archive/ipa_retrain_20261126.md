@@ -38,7 +38,7 @@ PER 降了 **2.76**。以后判断「能不能继续训」只认 test 指标，�
 
 连带要修正的两句话：
 - 「天花板约 75%，规则 72.08% 与模型 73.24% 打平」→ 现在模型 **76.08%，比规则高 4 个点**；
-  天花板估算至少要到 **77–78**，需要重跑 `tools/analyze_ipa_by_bucket.py` 才能定新数。
+  天花板估算至少要到 **77–78**，需要重跑 `tools/dev/analyze_ipa_by_bucket.py` 才能定新数。
 - 「模型的价值只在混乱桶领先 4 点」→ 这条是按 1 epoch 模型算的，需要在新权重上重算（未做）。
 
 ## 4. 标签修正本身不涨点，但它是「标签=代码」的前提
@@ -89,10 +89,10 @@ PER 降了 **2.76**。以后判断「能不能继续训」只认 test 指标，�
 ## 8. 复现
 
 ```bash
-python tools/build_fold_map.py && python tools/build_ipa_syl_dataset.py
+python tools/build_fold_map.py && python tools/dataset/build_ipa_syl_dataset.py
 # 上传 data/swift_ipa_syl/*.jsonl + data/ipa_syl_variants.csv + tools/*.py
 ssh dsw "cd /mnt/workspace/wuhan && python3 tools/remap_paths.py data/swift_ipa_syl"
-ssh dsw "cd /mnt/workspace/wuhan && EPOCHS=3 OUT=output/ipa_syl_3ep_c bash tools/train_ipa_syl.sh"
-ssh dsw "cd /mnt/workspace/wuhan && TAG=ipa_3ep_c_732 bash tools/eval_ipa_syl.sh \
+ssh dsw "cd /mnt/workspace/wuhan && EPOCHS=3 OUT=output/ipa_syl_3ep_c bash tools/train/train_ipa_syl.sh"
+ssh dsw "cd /mnt/workspace/wuhan && TAG=ipa_3ep_c_732 bash tools/eval/eval_ipa_syl.sh \
   --ckpt output/ipa_syl_3ep_c/v0-20261126-215320/checkpoint-732"
 ```

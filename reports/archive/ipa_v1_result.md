@@ -2,7 +2,7 @@
 
 > 2026-11-25 20:00–21:30。A4 训练 + A5 评测 + A6 接管道，全部完成。
 > 权重：`output/ipa_syl_1ep_b/v0-20261125-204627/checkpoint-200`
-> 评测脚本：`tools/eval_ipa.py`；推理：`tools/eval_ipa_syl.sh`
+> 评测脚本：`tools/eval/eval_ipa.py`；推理：`tools/eval/eval_ipa_syl.sh`
 
 ---
 
@@ -79,7 +79,7 @@ Trick 记录：dry-run 5 步只花 13 秒，先跑它验数据比直接全量稳
 2. **真听到的读音**（白读、吞音、合音，规则的字典音给不出）
 3. **不依赖字表**（例外字表那 484 条不再进生成通路）
 
-### 3.1 按「标注稳定度」拆开看（`tools/analyze_ipa_by_bucket.py`）
+### 3.1 按「标注稳定度」拆开看（`tools/dev/analyze_ipa_by_bucket.py`）
 
 同一个字在**训练集**里折叠后主写法占比，就是标注员对这个音的一致程度：
 
@@ -131,10 +131,10 @@ Trick 记录：dry-run 5 步只花 13 秒，先跑它验数据比直接全量稳
 
 ```bash
 # 训练（1 epoch，11 分钟）
-ssh dsw "cd /mnt/workspace/wuhan && OUT=output/ipa_syl_1ep_b bash tools/train_ipa_syl.sh"
+ssh dsw "cd /mnt/workspace/wuhan && OUT=output/ipa_syl_1ep_b bash tools/train/train_ipa_syl.sh"
 
 # 评测（合并 → 推理 591 条 → 双轨出数）
-ssh dsw "cd /mnt/workspace/wuhan && bash tools/eval_ipa_syl.sh --ckpt output/ipa_syl_1ep_b/v0-xxxxxxxx/checkpoint-200"
+ssh dsw "cd /mnt/workspace/wuhan && bash tools/eval/eval_ipa_syl.sh --ckpt output/ipa_syl_1ep_b/v0-xxxxxxxx/checkpoint-200"
 
 # 本地看单条
 python tools/wuhan_asr.py --audio xxx.wav --ipa-pred outputs/ipa_v1b_test.jsonl
@@ -157,7 +157,7 @@ python tools/wuhan_asr.py --audio xxx.wav --ipa-pred outputs/ipa_v1b_test.jsonl
 
 ## 7. 追加：合音词（E4）——只做两个，其余是误会
 
-用 `tools/audit_heyin.py` 从标注里挖（判据：**整行恰好缺 1 个音节**的行，
+用 `tools/dev/audit_heyin.py` 从标注里挖（判据：**整行恰好缺 1 个音节**的行，
 DP 对齐找「1 个标注音节吸收 2 个字」的位置；不加这个限制会把漏读/吞音误判成合音，
 第一版就误收了 `电脑→nau`、`北京→tɕin`）。
 
@@ -197,7 +197,7 @@ DP 对齐找「1 个标注音节吸收 2 个字」的位置；不加这个限制
 
 ---
 
-## 9. 数据量与瓶颈（定量，`tools/analyze_ceiling.py`）
+## 9. 数据量与瓶颈（定量，`tools/dev/analyze_ceiling.py`）
 
 ### 9.1 先澄清一个容易误读的地方
 
@@ -250,7 +250,7 @@ DP 对齐找「1 个标注音节吸收 2 个字」的位置；不加这个限制
 | 更多**统一约定**标注的音频 | ✅ 有用，算术上界 +4~5 点 | 长尾音节被推进高频桶 |
 | 更多**说话人/语体**（自然口语、武普、非朗读） | ✅ 对泛化有用，但对这个 test 集测不出来 | test 也是同一批朗读人 |
 
-算术投影（`tools/analyze_ceiling.py` 的桶数据，**是估算不是实测**）：
+算术投影（`tools/dev/analyze_ceiling.py` 的桶数据，**是估算不是实测**）：
 
 | 假设 | 整体准确率 |
 |---|---|

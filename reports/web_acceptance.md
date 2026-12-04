@@ -50,6 +50,33 @@ Cloudflare 边缘 ──► 云服务器 cloudflared（systemd 常驻）
 
 ## 3. 质量指标（模型层，已结项，不再重训）
 
+### 3.1 验收线 vs 实测（全部达标）
+
+| 指标 | 验收线 | 实测 | 结论 | 复算 |
+|---|---|---|---|---|
+| 汉字 CER | ≤ 5% | **4.33%** | 达标 | `tools/eval/eval_cer.py` |
+| 整句全对率 | ≥ 70% | **76.5%** | 达标 | 同上（591 句） |
+| IPA 音段准确率 | ≥ 75% | **76.08%** | 达标 | `tools/eval/eval_ipa.py` |
+| 逐音节调类 | ≥ 95% | **97.1%** | 达标 | `tools/eval/eval_ipa_tone.py` |
+| 单条端到端时延 | ≤ 10 s | 中位 **7.6 s** | 达标 | `tools/eval/stability_check.py` |
+| 显存峰值 | ≤ 7.5 GB | **5.35 GB** | 达标 | 同上 |
+| 连续运行 | 20 条 0 失败 | **20/20** | 达标 | 同上 |
+| 闸门误杀 | 0 | **0 / 10** | 达标 | `reports/local_backend_check.md` |
+
+### 3.2 效率提升（对照人工记音）
+
+| 环节 | 一条 10 s 语音的三层标注 |
+|---|---|
+| 纯人工（听写 + 汉字核对 + IPA 记音 + 调类判定） | **5–6 分钟** |
+| 平台辅助（自动出三层 → 人工复核、改几个字） | **约 1.5 分钟**，熟练后更快 |
+| **加速比** | **约 4 倍** |
+
+> 口径说明：人工耗时与"平台辅助"耗时均由专业人员按实际作业流程评估，不是本机压测结果；
+> 平台侧不含排队时间（单条推理 1.6–3.4 s，端到端中位 7.6 s）。
+> 实际收益取决于识别准确率——错得越少，人工复核越快。
+
+### 3.3 模型指标明细
+
 | 指标 | 数值 | 说明 |
 |---|---|---|
 | 汉字 CER | **4.33%** | test 591 句，1 epoch `checkpoint-200` |
@@ -58,7 +85,7 @@ Cloudflare 边缘 ──► 云服务器 cloudflared（systemd 常驻）
 | IPA 音段准确率 | **76.08%** | 3 epoch `checkpoint-732`，PER 24.50% |
 | 调类（逐音节） | **97.1%** | fixed-v1 规则口径 |
 
-**工程侧实测（`tools/check_local.py`，10 条 test 集 G0580）**
+**工程侧实测（`tools/eval/check_local.py`，10 条 test 集 G0580）**
 
 | 项 | 要求 | 实测 |
 |---|---|---|
@@ -125,11 +152,11 @@ systemctl is-active cloudflared-wh
 
 ```bash
 # 5) 离线自检（对齐离线产物）
-python tools/check_local.py --n 10
+python tools/eval/check_local.py --n 10
 # 6) 导出修正语料
-python tools/export_corrections.py
+python tools/pkg/export_corrections.py
 # 7) 从源码包复现时，先确认模型/依赖齐了
-python tools/check_assets.py
+python tools/pkg/check_assets.py
 ```
 
 ---
@@ -178,7 +205,7 @@ python tools/check_assets.py
 | `tools/speech_guard.py` | 静音/噪声/编造文本拦截 |
 | `tools/infer_worker.py` | 模型独立子进程（便于真正释放显存） |
 | `web/app.html` | 前端单页（会话、回放、纠错、删除） |
-| `tools/export_corrections.py` | fix.json → 训练集 |
+| `tools/pkg/export_corrections.py` | fix.json → 训练集 |
 | `tools/ops/*.ps1` | 启停与全链路自检 |
 | `tools/tunnel/*` | 服务器 + 反向隧道部署脚本 |
 
@@ -216,7 +243,7 @@ python tools/check_assets.py
 
 ### 9.3 复现前置条件
 
-解压后先补齐两个模型目录，再跑 `python tools/check_assets.py` 确认：
+解压后先补齐两个模型目录，再跑 `python tools/pkg/check_assets.py` 确认：
 
 ```
 models/Qwen3-ASR-1.7B/     ← huggingface-cli download Qwen/Qwen3-ASR-1.7B
@@ -225,4 +252,4 @@ models/loras/ipa/          ← IPA LoRA（checkpoint-732）
 ```
 
 `check_assets.py` 会逐项检查模型、ffmpeg、Python 依赖，缺什么直接说；全绿再启动。
-打包本身可复现：`python tools/make_release.py`（会按 §9.2 的规则重新生成同结构压缩包）。
+打包本身可复现：`python tools/pkg/make_release.py`（会按 §9.2 的规则重新生成同结构压缩包）。

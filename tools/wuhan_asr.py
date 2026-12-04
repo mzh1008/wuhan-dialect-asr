@@ -174,7 +174,7 @@ def ipa_from_model(text, syllables):
     text       : ①方言汉字（同一条音频的 ASR 结果）
     syllables  : 模型吐出的音节序列（无声调），如 ["pɤ","tɕin","ti",...]
 
-    设计约束（HANDOFF §0.5.5）：
+    设计约束（见 reports/web_acceptance.md §1）：
       · 音段一律用模型的，规则/字表**不覆盖**（字表只在完全没有模型时才兜底）
       · 声调是「字的属性」，按字对齐后补上去；模型多读/漏读的音节不补调
       · 合音词有「合/分」两种合法读法，两种规则序列都试，取编辑距离小的那个
@@ -423,7 +423,7 @@ def run_one(wav_path, backend, use_exception=True, norm_mode="C", ipa_pred=None,
         # 且没有再投入人力验收的前提。保留代码只为研究复现，产品不得启用。
         res["tone_measured"] = measure_tone(wav_path, text)
         warn.append("tone_measured 已停用（fixed-v1 口径不输出实测调型）："
-                    "需要音节强制对齐，闸门未通过，见 reports/ctc_train_result_20261127.md")
+                    "需要音节强制对齐，闸门未通过，见 reports/archive/ctc_train_result_20261127.md")
     return res
 
 
@@ -431,7 +431,7 @@ def run_one(wav_path, backend, use_exception=True, norm_mode="C", ipa_pred=None,
 class LocalError(RuntimeError):
     """带错误码的推理异常；Web 层据此返回 503 / 500 / 504，不把栈丢给用户。
 
-    错误码与《平台_待办与接手》§5.4 对应：
+    错误码定义：
       MODEL_LOAD_FAILED（503）/ OOM（503）/ INFER_FAILED（500）/ TIMEOUT（504）
     """
 
@@ -458,7 +458,7 @@ class LocalIPAPred:
 class _LocalEngine:
     """**在子进程里**真跑模型的引擎（由 `tools/infer_worker.py` 使用）。
 
-    设计（《平台_待办与接手》§5.1）：
+    设计：
       · **懒加载**：第一次真要推理时才占显存
       · **单例**：一个子进程只留一份基座（bf16 约 4.4 GB），两个 adapter 各 ~33 MB
       · **串行**：8 GB 卡不能并发，transcribe / ipa 共用同一把锁

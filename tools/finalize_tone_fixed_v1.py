@@ -4,7 +4,7 @@
 口径（用户 2026-11-27 18:45 拍板）：
   · 调值 = 规范读音的调值（citation form）：阴平 55 / 阳平 212 / 上声 42 / 去声 35 / 轻声 ∅
   · **不做**音节切分、不看音频、不做 F0、不做实测调型（那一路已关闭，理由见
-    reports/ctc_train_result_20261127.md 与 reports/tone_fill_strategy_20261127.md）
+    reports/archive/ctc_train_result_20261127.md 与 reports/archive/tone_fill_strategy_20261127.md）
   · 因此本报告全部指标都可复现、不依赖任何人工判断
 
 三项自检：
@@ -14,7 +14,7 @@
      看调类序列完全正确的句子比例 —— 这才是产品口径的真实水位
 
 用法：python tools/finalize_tone_fixed_v1.py
-产出：reports/final_tone_fixed_v1.md、outputs/final_tone_fixed_v1_demo.jsonl
+产出：reports/final_tone_fixed_v1.md、outputs/final_tone_fixed_v1_demo.jsonll
 """
 import collections
 import json
@@ -127,8 +127,8 @@ def main():
             syl_total_gold += len(cg)
 
     # ---------- 3) 既有单测 ----------
-    ok1, s1 = run_suite("tools/test_g2p_tone.py")
-    ok2, s2 = run_suite("tools/test_g2p_v2.py")
+    ok1, s1 = run_suite("tools/dev/test_g2p_tone.py")
+    ok2, s2 = run_suite("tools/dev/test_g2p_v2.py")
 
     # ---------- demo ----------
     os.makedirs(os.path.dirname(OUT_DEMO), exist_ok=True)
@@ -161,7 +161,7 @@ def main():
     L.append("> 口径：调值是**规范读音的调值**（citation form），不反映这段音频里的变调、"
              "轻声弱化与个人音域。\n"
              "> 本版**不做音节切分、不看音频、不做 F0**——帧级路线已关闭，"
-             "理由见 `reports/ctc_train_result_20261127.md`。\n")
+             "理由见 `reports/archive/ctc_train_result_20261127.md`。\n")
     L.append("## 1. 规格\n")
     L.append("| 调类 | 调值 | IPA 上标 | 判定规则（命中即停） |")
     L.append("|---|---|---|---|")
@@ -187,7 +187,7 @@ def main():
     L.append("- 每个音节都满足 `IPA == 音段 + 调值上标`（上式违规数为 0 才通过）")
     L.append("- 轻声/合音一律**无上标**，四个实调一律**有上标**\n")
     L.append("## 4. 传导性（模型预测汉字，test 591）\n")
-    L.append(f"- 参与统计：**{utt_total}** 句（`outputs/preds_1ep200.jsonl`，汉字 CER 4.33%）")
+    L.append(f"- 参与统计：**{utt_total}** 句（`outputs/preds_1ep200.jsonll`，汉字 CER 4.33%）")
     L.append(f"- 调类序列**整句完全正确**：{utt_cls_ok}/{utt_total} = "
              f"{utt_cls_ok / max(utt_total, 1):.1%}")
     L.append(f"- 逐音节调类正确：{syl_cls_ok}/{syl_total_gold} = "
@@ -196,24 +196,24 @@ def main():
     L.append("\n> 这一行就是调值层的真实水位：**调值不额外引入误差**，"
              "错的全部来自汉字识别（4.33% CER）。字对则调类必然对。\n")
     L.append("## 5. 回归\n")
-    L.append(f"- `tools/test_g2p_tone.py`：{'✅' if ok1 else '❌'} {s1}")
-    L.append(f"- `tools/test_g2p_v2.py`：{'✅' if ok2 else '❌'} {s2}\n")
+    L.append(f"- `tools/dev/test_g2p_tone.py`：{'✅' if ok1 else '❌'} {s1}")
+    L.append(f"- `tools/dev/test_g2p_v2.py`：{'✅' if ok2 else '❌'} {s2}\n")
     L.append("## 6. 输出契约（写死）\n")
     L.append("```")
     L.append("调值 = 规范读音的调值（citation form），不是这段音频里说话人的实测音高。")
     L.append("变调、轻声弱化、个人音域偏移一律不反映。tone_spec = \"fixed-v1\"。")
     L.append("```\n")
-    L.append(f"样例：`outputs/final_tone_fixed_v1_demo.jsonl`（{len(demo)} 条）\n")
+    L.append(f"样例：`outputs/final_tone_fixed_v1_demo.jsonll`（{len(demo)} 条）\n")
     L.append("## 7. 本版明确**不做**的事（结项边界）\n")
     L.append("| 不做 | 为什么 | 依据 |")
     L.append("|---|---|---|")
     L.append("| 音节切分 / 时长 / 时间戳 | 需要强制对齐，自训 CTC 塌成 1 帧/token，闸门未过 | "
-             "`reports/ctc_train_result_20261127.md` |")
+             "`reports/archive/ctc_train_result_20261127.md` |")
     L.append("| 实测调型（F0 逐音节判型） | 依赖边界；4 类准确率 19.5%，低于 25% 随机 | 同上 |")
     L.append("| 变调模式（32 种两字组格式） | 本语料推不出来：查表 24% < 一律保持 26.7% | "
              "`reports/sandhi_merged.md` |")
     L.append("| 表层调值查表 | 标注不可复现（同人同字同上下文 33.6%） | "
-             "`reports/tone_fill_strategy_20261127.md` |")
+             "`reports/archive/tone_fill_strategy_20261127.md` |")
     L.append("\n> 这四项都不是「没做完」，是**已实测未通过闸门后主动关闭**。"
              "若将来有文献（32 种两字组格式）或新数据，可作为 v2 接入，"
              "不需要重新设计管道 —— 输出是 dict，加字段即可。")

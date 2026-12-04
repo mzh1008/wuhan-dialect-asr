@@ -81,14 +81,14 @@ pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple
 #    models/loras/ipa/          ← IPA LoRA（checkpoint-732）
 
 # 3) 体检：缺什么会直接说
-python tools/check_assets.py
+python tools/pkg/check_assets.py
 
 # 4) 起服务
 powershell -ExecutionPolicy Bypass -File tools/ops/start_all.ps1
 # 打开 http://127.0.0.1:8010
 ```
 
-私有配置（访问口令、服务器地址、密钥路径）放 `tools/ops/local.config.json`，
+私有配置（访问口令、服务器地址、密钥路径）放 `local.config.json`，
 参照 `tools/ops/local.config.example.json`，该文件已被 `.gitignore` 排除。
 
 常用命令：
@@ -104,21 +104,34 @@ tools\ops\stop_all.ps1      # 停全部，显存回落
 ## 目录结构
 
 ```
-tools/
-  serve_web.py             Web 服务：上传/录音、解析、回放、纠错、回退、删除
-  speech_guard.py          语音闸门：静音/噪声/编造文本拦截
-  infer_worker.py          模型子进程（真正释放显存）
-  wuhan_asr.py             推理整合层（Mock / Jsonl / Local 三种后端）
-  wuhan_g2p.py             方言汉字 → IPA + 调值（fixed-v1）
-  dialect_norm.py          方言 → 普通话（纯规则）
-  export_corrections.py    人工修正 → 训练集
-  check_assets.py          资产体检
-  make_release.py          打 ≤50 MB 源码包
-  ops/                     一键启停与全链路体检（PowerShell）
-  tunnel/                  云服务器 cloudflared + 反向隧道部署
-web/                       前端单页（app / login / mockup）
-reports/                   全部实验报告 + 界面截图
-data/test_audio/           语音闸门测试素材（合成信号）
+tools/                     ← 运行时核心（12 个文件，一眼看完）
+  serve_web.py               Web 服务：上传/录音、解析、回放、纠错、回退、删除
+  serve_api.py               精简 API（只做转写）
+  infer_worker.py            模型子进程（真正释放显存）
+  speech_guard.py            语音闸门：静音/噪声/编造文本拦截
+  wuhan_asr.py               推理整合层 run_one（Mock / Jsonl / Local 三种后端）
+  wuhan_g2p.py               方言汉字 → IPA + 调值（fixed-v1）
+  dialect_norm.py            方言 → 普通话（纯规则）
+  ipa_norm.py                IPA 记音规范化
+  sandhi_table.py            连读变调统计（研究用）
+  build_fold_map.py          字音折合表（入声/果摄等）
+  f0_contour.py              F0 轮廓与能量（研究用）
+  finalize_tone_fixed_v1.py  调值定案（fixed-v1）
+
+  dataset/   (8)  训练数据构建：语料 → jsonl（汉字 / IPA / 归一化）
+  train/     (2)  LoRA 训练脚本（ms-swift）
+  eval/      (7)  评测与体检：CER / IPA / 离线对齐 / 连跑稳定性
+  dev/      (13)  分析与审计：上限分析、变调统计、G2P 回归测试、check_links 断链自检
+  probe/    (10)  浏览器端到端验收（CDP 真上传 + 截图）
+  pkg/       (3)  打包与资产：make_release · check_assets · export_corrections
+  ops/       (4)  一键启停 + 四段自检 + 本机配置样例
+  tunnel/    (5)  云服务器 cloudflared + 反向隧道 + 端口自救
+  archive/  (14)  已放弃路线（CTC 对齐 / 调型实测），保留备查
+
+web/             (3)  前端单页：app.html · login.html · mockup.html
+reports/             验收报告、实验文档、界面与留痕截图；archive/ 存已放弃路线
+data/                字音裁定表、闸门测试素材、语料导出样例
+outputs/             离线预测（基线 / 微调后 / 自检），用于对齐验证
 ```
 
 ---

@@ -27,7 +27,7 @@
 
 ## 三、AI 参与的具体环节
 
-1. **数据构建**：`tools/build_asr_dataset.py` 等脚本由 AI 起草，人工核对"原始语料 TRANSCRIPTION 与标注表 5082/5082 逐字一致"这一点后才用于训练。
+1. **数据构建**：`tools/dataset/build_asr_dataset.py` 等脚本由 AI 起草，人工核对"原始语料 TRANSCRIPTION 与标注表 5082/5082 逐字一致"这一点后才用于训练。
 2. **规则实现**：音系规则（无翘舌、n-l 不分、入声归阳平、调值 55/212/42/35 等）来自文献与标注实践，AI 负责写成可测试的代码；`test_g2p_v2.py` 58/58、`test_g2p_tone.py` 43/43 由脚本判定，不靠"看起来对"。
 3. **服务与前端**：`serve_web.py`、`app.html` 初稿由 AI 写，人工逐项验收 11 个功能点（见验收报告 §2）。
 4. **实验与报告**：CTC 对齐、调型实测等实验由 AI 编码执行，结论按指标判定。
@@ -45,9 +45,9 @@
 ## 五、如何复核 AI 的产出（验收组可现场做）
 
 ```powershell
-python tools/check_assets.py            # 模型/依赖是否齐
-python tools/check_local.py --n 10      # 推理结果是否与离线产物一致（10/10 + 9/10）
-python tools/eval_cer.py --pred outputs/eval_1ep200.jsonl   # CER 是否真是 4.33%
+python tools/pkg/check_assets.py            # 模型/依赖是否齐
+python tools/eval/check_local.py --n 10      # 推理结果是否与离线产物一致（10/10 + 9/10）
+python tools/eval/eval_cer.py --pred outputs/lora_1ep200.jsonl   # CER 是否真是 4.33%
 ```
 
 - 所有报告里的数字都能由 `tools/` 下的脚本重算；**没有一个指标是"AI 说的"**。

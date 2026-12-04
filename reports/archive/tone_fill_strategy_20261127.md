@@ -48,7 +48,7 @@ Praat 与 numpy 两套 NaN 处理）。在查清之前，**实测调值不进产
 
 → 同一个调类组合，标注员写下几十种不同的调值对，没有可用的众数。
 **这条路彻底否决**，`data/sandhi_from_anno.csv` 只作证据留档
-（`tools/analyze_sandhi_from_annotation.py` 可重跑）。
+（`tools/dev/analyze_sandhi_from_annotation.py` 可重跑）。
 
 ## 1.5 再验一次「归并成少数几类」是否救得回来（用户 18:35 提的方案）
 
@@ -67,7 +67,7 @@ Praat 与 numpy 两套 NaN 处理）。在查清之前，**实测调值不进产
 是**标注本身把噪声写得比规则还多**（单音节"保持本调"只有 50%）。
 
 → 结论：**调类对级查表不能作为产品机制**；"少数调类对上的局部规则"这个前提，本语料无法证实
-（脚本 `tools/analyze_sandhi_merged.py`，报告 `reports/sandhi_merged.md`）。
+（脚本 `tools/dev/analyze_sandhi_merged.py`，报告 `reports/sandhi_merged.md`）。
 
 **但有一个不依赖边界的替代**：训练一个**表层类 CTC**（结构与 Job B 完全相同、特征相同，
 只把标签换成吸附后的 5 类表层值）。它的预测与 Job B（本调）的差异，就是「实现偏离本调」的量。

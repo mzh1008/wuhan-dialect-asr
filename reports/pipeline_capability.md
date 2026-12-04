@@ -107,7 +107,7 @@ ipa            : uei³⁵ mo sɿ⁵⁵ uo⁴² ti²¹³ sa²¹³ tu²¹³ koŋ�
 
 ```bash
 # 用离线预测结果跑（需要先有 preds.jsonl）
-python tools/wuhan_asr.py --audio xxx.wav --pred outputs/preds_1ep200.jsonl
+python tools/wuhan_asr.py --audio xxx.wav --pred outputs/preds_1ep200.jsonll
 python tools/demo 12
 python tools/serve_api.py --port 8765      # HTTP 接口
 ```

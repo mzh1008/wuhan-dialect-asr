@@ -2,9 +2,9 @@
 
 > 日期：2026-11-19
 > 模型：Qwen3-ASR-1.7B（未微调，原版权重）
-> 测试集：`data/swift_text/test.jsonl`，591 条，说话人 **G0580**（训练完全没见过）
+> 测试集：`data/swift*/test.jsonll`，591 条，说话人 **G0580**（训练完全没见过）
 > 环境：A10 24G，bf16，`max_inference_batch_size=8`，`max_new_tokens=256`
-> 产物：`outputs/zeroshot_test.jsonl`
+> 产物：`outputs/zeroshot_test.jsonll`
 
 ---
 
@@ -102,13 +102,13 @@
 /mnt/workspace/venv_asr/bin/python tools/run_baseline.py \
   --model /mnt/workspace/models/Qwen3-ASR-1.7B --split test \
   --audio-root /mnt/workspace/wuhan/Wuhan_Dialect_Scripted_Speech_Corpus/WAV \
-  --out outputs/zeroshot_test.jsonl --batch-size 8
+  --out outputs/zeroshot_test.jsonll --batch-size 8
 
 # 算分
-python tools/eval_cer.py --pred outputs/zeroshot_test.jsonl
+python tools/eval/eval_cer.py --pred outputs/zeroshot_test.jsonll
 
 # 错误分层
-python tools/analyze_zeroshot.py --pred outputs/zeroshot_test.jsonl
+python tools/dev/analyze_zeroshot.py --pred outputs/zeroshot_test.jsonll
 ```
 
 注意：`run_baseline.py` 带 `--resume` 时若同一文件被跑两次会把已完成条目再追加一遍（本次实测出现 1182 行 / 591 条重复），

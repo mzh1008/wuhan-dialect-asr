@@ -51,5 +51,5 @@
 ## 复现
 
 ```bash
-python tools/stability_check.py --n 20
+python tools/eval/stability_check.py --n 20
 ```

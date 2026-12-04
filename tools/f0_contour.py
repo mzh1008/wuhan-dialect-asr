@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """从音频**实测**每个音节的调型（确定性，不看标注、不训模型）。
 
-为什么需要这个（2026-11-26 讨论结论，详见 reports/tone_contour_decision.md）：
+为什么需要这个（2026-11-26 讨论结论，详见 reports/archive/tone_contour_decision.md）：
   · 标注里的 90 种调值**不可复现**（同人+同字+同上下文，复现率只有 33.6%），
     所以它不能当训练目标 —— 这是已关闭的结论，别再拿它训模型。
   · 但 F0 曲线是音频的**确定性函数**：同一段音频量两次必然一样。
@@ -33,8 +33,9 @@ import wave
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # 同目录的兄弟模块
+sys.path.insert(0, os.path.join(ROOT, "tools"))   # 运行时模块仍在 tools/ 根下
 
 WAV_ROOT = os.path.join(ROOT, "Wuhan_Dialect_Scripted_Speech_Corpus", "WAV")
 UTTRANS = os.path.join(ROOT, "UTTRANSINFO.txt")

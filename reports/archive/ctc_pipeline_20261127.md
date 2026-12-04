@@ -1,6 +1,6 @@
 # CTC 并行线：实现与验收状态（2026-11-27）
 
-> 对应 `reports/并行训练方案_20261127.md`。那份是**执行手册**，本文是**已落地的东西 + 证据**。
+> 本文记录该路线已落地的实现与证据（执行方案不随交付物分发）。
 > 一句话：脚本全部写完并自检通过，数据已建好，**只差 GPU 训练**（DSW 现在关闭，返回 404）。
 
 ---
@@ -9,16 +9,16 @@
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
-| `tools/ctc_common.py` | 音节拆解、mel（手写，不依赖 librosa）、CTC 贪心解码 / Viterbi 对齐 | ✅ 自检 35/35 |
-| `tools/ctc_data.py` | npz 读取（**只依赖 numpy**，本机可验） | ✅ |
-| `tools/build_ctc_data.py` | 拆解 + 建 Job A/B 标签 + mel 预计算 + **G1 抽检报告** | ✅ 已跑全量 |
-| `tools/ctc_model.py` | 2×Conv2d + 4 层 BiGRU（torch） | ✅ 语法/形状自洽 |
-| `tools/train_ctc.py` | 统一训练器（`--task align\|tone`），含 dev UER / 位置准确率 | ✅ 待 GPU 首跑 |
-| `tools/train_ctc_align.sh` / `train_ctc_tone.sh` | 两个 Job 的薄封装（前置检查 + tee 日志） | ✅ `bash -n` 通过 |
-| `tools/ctc_align.py` | 强制对齐 → 音节边界；PCO / 置信度 / 边界能量代理指标；G3 本调准确率 | ✅ 待 GPU |
+| `tools/archive/ctc_common.py` | 音节拆解、mel（手写，不依赖 librosa）、CTC 贪心解码 / Viterbi 对齐 | ✅ 自检 35/35 |
+| `tools/archive/ctc_data.py` | npz 读取（**只依赖 numpy**，本机可验） | ✅ |
+| `tools/archive/build_ctc_data.py` | 拆解 + 建 Job A/B 标签 + mel 预计算 + **G1 抽检报告** | ✅ 已跑全量 |
+| `tools/archive/ctc_model.py` | 2×Conv2d + 4 层 BiGRU（torch） | ✅ 语法/形状自洽 |
+| `tools/archive/train_ctc.py` | 统一训练器（`--task align\|tone`），含 dev UER / 位置准确率 | ✅ 待 GPU 首跑 |
+| `tools/archive/train_ctc_align.sh` / `train_ctc_tone.sh` | 两个 Job 的薄封装（前置检查 + tee 日志） | ✅ `bash -n` 通过 |
+| `tools/archive/ctc_align.py` | 强制对齐 → 音节边界；PCO / 置信度 / 边界能量代理指标；G3 本调准确率 | ✅ 待 GPU |
 | `tools/sandhi_table.py` | G4 逐音节调型 + 两字组转移表 + **留一说话人复现（G5）** | ✅ 待对齐产物 |
-| `tools/make_align_qa_page.py` | **G2 执行工具**：边界核对页（音频 + 边界刻线 + 音节字） | ✅ 已用假数据渲染验证 |
-| `tools/test_ctc_utils.py` | 上面 numpy 层的单元测试 | ✅ 35/35 |
+| `tools/archive/make_align_qa_page.py` | **G2 执行工具**：边界核对页（音频 + 边界刻线 + 音节字） | ✅ 已用假数据渲染验证 |
+| `tools/archive/test_ctc_utils.py` | 上面 numpy 层的单元测试 | ✅ 35/35 |
 | `tools/f0_contour.py`（改） | `--use-align` 用对齐边界替代能量 DP；pilot 参考 F0 改 Praat | ✅ 向后兼容 |
 
 ## 2. 数据规模（`data/ctc/`，已建）
@@ -70,20 +70,20 @@ sandhi_table.py,build_ctc_data.py,make_align_qa_page.py,train_ctc_align.sh,train
       dsw:/mnt/workspace/wuhan/tools/
 
 # 1) 两个 Job 并行（同卡，各 ~2 GB）
-ssh dsw "cd /mnt/workspace/wuhan && nohup bash tools/train_ctc_align.sh > logs/ctc_a.log 2>&1 &"
-ssh dsw "cd /mnt/workspace/wuhan && nohup bash tools/train_ctc_tone.sh  > logs/ctc_b.log 2>&1 &"
+ssh dsw "cd /mnt/workspace/wuhan && nohup bash tools/archive/train_ctc_align.sh > logs/ctc_a.log 2>&1 &"
+ssh dsw "cd /mnt/workspace/wuhan && nohup bash tools/archive/train_ctc_tone.sh  > logs/ctc_b.log 2>&1 &"
 
 # 2) 对齐 + 本调（G2/G3）
-ssh dsw "cd /mnt/workspace/wuhan && python tools/ctc_align.py --ckpt output/ctc_a/best.pt \
+ssh dsw "cd /mnt/workspace/wuhan && python tools/archive/ctc_align.py --ckpt output/ctc_a/best.pt \
    --tone-ckpt output/ctc_b/best.pt --split test"
 
 # 3) 边界核对页（拉回本地看）
-ssh dsw "cd /mnt/workspace/wuhan && python tools/make_align_qa_page.py --align data/align/test.jsonl --n 100"
+ssh dsw "cd /mnt/workspace/wuhan && python tools/archive/make_align_qa_page.py --align data/align/test.jsonl --n 100"
 scp -O dsw:/mnt/workspace/wuhan/reports/边界核对页.html reports/
 
 # 4) G4/G5
 ssh dsw "cd /mnt/workspace/wuhan && python tools/sandhi_table.py --align data/align/test.jsonl"
 ```
 
-> 训练前先 dry-run 20 步：`bash tools/train_ctc_align.sh --max-steps 20`。
+> 训练前先 dry-run 20 步：`bash tools/archive/train_ctc_align.sh --max-steps 20`。
 > 这一步能抓 90% 的接线错误（词表、偏移、CTC 输入长度、显存）。

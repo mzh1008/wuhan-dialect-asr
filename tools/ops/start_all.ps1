@@ -6,7 +6,7 @@
 # 设计成幂等：已经在跑就跳过，不会起第二份（避免端口冲突）。
 
 param(
-    # 留空就从 tools/ops/local.config.json 读；再没有就跳过（-SshHost "" 表示只起服务）
+    # 留空就从 local.config.json 读；再没有就跳过（-SshHost "" 表示只起服务）
     [string]$SshHost  = "",
     [string]$KeyFile  = "",
     [int]$Port        = 8010,

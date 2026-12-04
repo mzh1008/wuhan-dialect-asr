@@ -6,10 +6,10 @@
         --model /mnt/workspace/models/Qwen3-ASR-1.7B \
         --split test \
         --audio-root /mnt/workspace/wuhan/Wuhan_Dialect_Scripted_Speech_Corpus/WAV \
-        --out outputs/zeroshot_test.jsonl
+        --out outputs/zeroshot_test.jsonll
 
     # 再算分
-    python tools/eval_cer.py --pred outputs/zeroshot_test.jsonl
+    python tools/eval/eval_cer.py --pred outputs/zeroshot_test.jsonll
 
 设计要点：
   · 音频路径按 speaker 重映射（jsonl 里存的是本地 Windows 绝对路径）
@@ -56,7 +56,7 @@ def main():
     ap.add_argument("--split", default="test", choices=["train", "dev", "test"])
     ap.add_argument("--data-dir", default="data/swift_text")
     ap.add_argument("--audio-root", default="", help="WAV 根目录（其下按说话人分文件夹）")
-    ap.add_argument("--out", default="outputs/zeroshot.jsonl")
+    ap.add_argument("--out", default="outputs/zeroshot_test.jsonll")
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 条，0=全部")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--max-new-tokens", type=int, default=256)
@@ -134,7 +134,7 @@ def main():
             print(f"进度 {min(start + args.batch_size, len(items))}/{len(items)}  ok={n_ok} fail={n_fail}", flush=True)
 
     print(f"\n完成：{args.out}  ok={n_ok} fail={n_fail}")
-    print(f"下一步：python tools/eval_cer.py --pred {args.out}")
+    print(f"下一步：python tools/eval/eval_cer.py --pred {args.out}")
 
 
 if __name__ == "__main__":

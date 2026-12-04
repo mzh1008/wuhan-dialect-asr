@@ -2,8 +2,8 @@
 
 > 跑于 2026-11-19 22:06，DSW `dsw-0r76voe90my3ta9930`（A10 24G）
 > 模型未做任何微调，直接 `qwen_asr.Qwen3ASRModel.transcribe()`，`language=None`（自动）
-> 数据：`data/swift_text/test.jsonl` 591 条 = **说话人 G0580**（未进训练，单人留出）
-> 预测：`outputs/zeroshot_test.jsonl`（591 条，0 条空输出）
+> 数据：`data/swift*/test.jsonll` 591 条 = **说话人 G0580**（未进训练，单人留出）
+> 预测：`outputs/zeroshot_test.jsonll`（591 条，0 条空输出）
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 2. 错误构成：八成不是"听错"，是"写法不对"
 
-用 `tools/analyze_zeroshot_err.py` 把 443 个编辑操作按拼音拆开：
+用 `tools/dev/analyze_zeroshot_err.py` 把 443 个编辑操作按拼音拆开：
 
 | 类型 | 数量 | 占比 |
 |---|---|---|
@@ -89,16 +89,16 @@ cd /mnt/workspace/wuhan
 /mnt/workspace/venv_asr/bin/python tools/run_baseline.py \
   --model /mnt/workspace/models/Qwen3-ASR-1.7B --split test \
   --audio-root /mnt/workspace/wuhan/Wuhan_Dialect_Scripted_Speech_Corpus/WAV \
-  --out outputs/zeroshot_test.jsonl --batch-size 8 --resume
+  --out outputs/zeroshot_test.jsonll --batch-size 8 --resume
 
 # 评测（远端任一 env）
-/mnt/workspace/venv/bin/python tools/eval_cer.py --pred outputs/zeroshot_test.jsonl
+/mnt/workspace/venv/bin/python tools/eval/eval_cer.py --pred outputs/zeroshot_test.jsonll
 
 # 错误分类（本地）
-python tools/analyze_zeroshot_err.py --pred outputs/zeroshot_test.jsonl
+python tools/dev/analyze_zeroshot_err.py --pred outputs/zeroshot_test.jsonll
 ```
 
 ⚠️ `run_baseline.py --resume` 有个坑：它会先把已完成的条目**追加**回文件，再写新条目。
 对同一个 `--out` 重复跑会翻倍行数（本次出现过 1182 行 / 591 unique）。
 → 用前先删除或改用新文件名；`eval_cer.py` 会重复计入，必须先按 `name` 去重（本次已生成
-`outputs/zeroshot_test_dedup.jsonl` 并落到本地 `outputs/zeroshot_test.jsonl`）。
+`outputs/zeroshot_test.jsonl` 并落到本地 `outputs/zeroshot_test.jsonll`）。

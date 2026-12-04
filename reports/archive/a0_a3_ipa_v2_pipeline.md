@@ -1,8 +1,8 @@
 # A0–A3 执行报告：声调修正 + 规范 v2 落地 + 音节级数据集
 
 > 2026-11-25。全部**本地**完成，未动原始标注，未烧 GPU。
-> 脚本：`tools/build_ru_sheng.py`、`tools/wuhan_g2p.py`、`tools/test_g2p_tone.py`、
-> `tools/test_g2p_v2.py`、`tools/build_fold_map.py`、`tools/build_ipa_syl_dataset.py`、`tools/eval_ipa.py`
+> 脚本：`tools/dataset/build_ru_sheng.py`、`tools/wuhan_g2p.py`、`tools/dev/test_g2p_tone.py`、
+> `tools/dev/test_g2p_v2.py`、`tools/build_fold_map.py`、`tools/dataset/build_ipa_syl_dataset.py`、`tools/eval/eval_ipa.py`
 
 ---
 
@@ -133,7 +133,7 @@ test 有 66 个类型 train 没见过，占 test token 仅 **1.24%**（OOV 天�
 
 ---
 
-## 5. A5 评测脚本 `tools/eval_ipa.py`
+## 5. A5 评测脚本 `tools/eval/eval_ipa.py`
 
 三口径（音节级，按 Levenshtein 对齐后统计）：
 
@@ -156,7 +156,7 @@ test 有 66 个类型 train 没见过，占 test token 仅 **1.24%**（OOV 天�
 **你开机后我照这个顺序跑**（预计 20 分钟）：
 
 ```bash
-bash tools/remote_healthcheck.sh                 # 先自检，确认没有第二个 agent
+bash tools/ops/remote_healthcheck.sh                 # 先自检，确认没有第二个 agent
 # 1) 上传：data/swift_ipa_syl/*.jsonl、data/ru_sheng.csv、tools/*.py、wav（已有可跳过）
 # 2) dataset_info.json 注册 ipa_syl_{train,dev,test}（file_name 用绝对路径）
 # 3) 训 1 epoch：
@@ -167,7 +167,7 @@ bash tools/remote_healthcheck.sh                 # 先自检，确认没有第�
 #      --per_device_train_batch_size 2 --gradient_accumulation_steps 8 \
 #      --learning_rate 1e-4 --num_train_epochs 1 --max_length 2048 \
 #      --gradient_checkpointing true --output_dir output/ipa_syl_1ep
-# 4) 推理 → outputs/ipa_v1_test.jsonl → python tools/eval_ipa.py --pred ...
+# 4) 推理 → outputs/ipa_v1_test.jsonl → python tools/eval/eval_ipa.py --pred ...
 ```
 
 **预期（A5）**：音节准确率 60–70%、PER 12–18%。标签噪声是硬天花板（记音约定分歧 4.3% +

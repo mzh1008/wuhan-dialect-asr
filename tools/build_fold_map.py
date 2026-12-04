@@ -18,7 +18,8 @@ import sys
 # 注意：openpyxl 只在 main() 读 xlsx 时才需要，放在函数内导入。
 # fold() 会被 eval_ipa.py 复用，而远端评测环境没装 openpyxl —— 硬导入会让评测直接崩。
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))   # 运行时模块仍在 tools/ 根下
 XLSX = os.path.join(ROOT, "20261103：语料标注.xlsx")
 OUT = os.path.join(ROOT, "data", "fold_map.csv")
 

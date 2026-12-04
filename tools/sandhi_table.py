@@ -16,8 +16,8 @@
   · 八度纠正按帧间连续性，不按"离全局中位多远"
 
 用法：
-  python tools/sandhi_table.py --align data/align/test.jsonl
-  python tools/sandhi_table.py --align data/align/dev.jsonl --min-cell 10
+  python tools/sandhi_table.py --align <对齐结果>.jsonll
+  python tools/sandhi_table.py --align <对齐结果>.jsonll --min-cell 10
 """
 import argparse
 import collections

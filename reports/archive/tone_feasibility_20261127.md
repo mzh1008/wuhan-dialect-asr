@@ -126,7 +126,7 @@
 ## 6. 现在的代码状态
 
 - `tools/f0_contour.py`：新增 `f0_series_praat()` + `f0_from_file()`（优先 Praat、缺依赖退回 YIN，附 ±10 半音野值清理）
-- `tools/make_tone_qa_page.py`：改走 `f0_from_file`，重生成 `reports/调型核对页.html`（一致率 27.5%）
+- `tools/archive/make_tone_qa_page.py`：改走 `f0_from_file`，重生成 `reports/调型核对页.html`（一致率 27.5%）
 - `tools/wuhan_asr.py --tone-measured`：**建议加一句 warning**——「逐音节调型为实验性，边界未对齐」
 - 依赖：`praat-parselmouth 0.4.7` 已装进隔离 venv
 
@@ -134,6 +134,6 @@
 
 ```bash
 PY=<用户目录>/.workbuddy/binaries/python/envs/default/Scripts/python.exe
-$PY tools/make_tone_qa_page.py --per-speaker 2        # 页面
-$PY tools/_tmp_tone_calib.py                          # 35% / 50% / 聚合轮廓（临时诊断）
+$PY tools/archive/make_tone_qa_page.py --per-speaker 2        # 页面
+$PY tools/archive/_tmp_tone_calib.py                          # 35% / 50% / 聚合轮廓（临时诊断）
 ```

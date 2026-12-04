@@ -34,7 +34,7 @@ pre{font-family:inherit;white-space:pre;font-size:16.5px;line-height:1.55}
 </style></head><body>
 <div class="win"><div class="bar"><span class="dot d1"></span><span class="dot d2"></span>
 <span class="dot d3"></span><span class="title">bash — 验收：评测脚本</span><span class="tag">DSW · A10</span></div>
-<div class="body"><pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> bash tools/eval_lora.sh --ckpt output/char_1ep/v0-20261120-180950/checkpoint-200</pre>
+<div class="body"><pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> bash tools/eval/eval_lora.sh --ckpt output/char_1ep/v0-20261120-180950/checkpoint-200</pre>
 <pre>=========== 合并 LoRA ===========
 adapter : output/char_1ep/v0-20261120-180950/checkpoint-200
 merged  : output/merged/char_1ep-v0-20261120-180950-checkpoint-200
@@ -43,7 +43,7 @@ merged  : output/merged/char_1ep-v0-20261120-180950-checkpoint-200
 model : output/merged/char_1ep-...-checkpoint-200
 out   : outputs/eval_char_1ep-v0-20261120-180950-checkpoint-200.jsonl
 100%|####################################| 74/74 [03:12&lt;00:00,  2.60s/it]</pre>
-<pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> python tools/eval_cer.py --pred outputs/eval_1ep200.jsonl</pre>
+<pre><span class="g">root@dsw-176022</span><span class="p">:</span><span class="b">/mnt/workspace/wuhan</span><span class="p">$</span> python tools/eval/eval_cer.py --pred outputs/eval_1ep200.jsonl</pre>
 <pre>按说话人：
   G0580   CER   4.33%   句数  591   全对  76.5%
 

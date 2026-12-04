@@ -2,7 +2,7 @@
 
 > 2026-11-20 17:35–18:02，DSW `dsw-0r76voe90my3ta9930`（A10 24G）
 > 目标：audio → **方言汉字**（assistant 目标 = `language Chinese hubei` + TRANSCRIPTION）
-> 口径：test = G0580，591 条，训练完全没见过；与零样本基线同一脚本 `tools/eval_cer.py`
+> 口径：test = G0580，591 条，训练完全没见过；与零样本基线同一脚本 `tools/eval/eval_cer.py`
 
 ---
 
@@ -42,12 +42,12 @@
 ## 3. 训练配置（可复现）
 
 ```bash
-MAX_LEN=8192 TRUNC=left BS=8 GA=2 OUT=output/char bash tools/train_char_lora.sh
+MAX_LEN=8192 TRUNC=left BS=8 GA=2 OUT=output/char bash tools/train/train_char_lora.sh
 ```
 
 | 项 | 值 |
 |---|---|
-| 数据 | `data/swift_text/train.jsonl` 3899 条（8 人）/ dev 592（G0579） |
+| 数据 | `data/swift*/train.jsonll` 3899 条（8 人）/ dev 592（G0579） |
 | LoRA | r=8, α=32, dropout=0.05, target_modules=all-linear |
 | 冻结 | `freeze_vit=true`, `freeze_aligner=true` |
 | 步数 | 732 步 = 244 × 3 epoch，**14 分 13 秒**，1.08–1.17 s/it |
@@ -74,7 +74,7 @@ pred: "language Chinese hubei北京的旧书市场在哪儿"
 ```
 
 不处理直接算 CER → **198.78%**（每条白送 19 个字符）。
-`tools/eval_lora.sh` 已加入前缀剥离；剥离后 ckpt-200 为 4.38%。
+`tools/eval/eval_lora.sh` 已加入前缀剥离；剥离后 ckpt-200 为 4.38%。
 
 **这是格式问题，不是识别问题**，但任何拿 LoRA 权重跑评测/上线的人都必须剥，
 否则会得出"训练把模型训坏了"的错误结论。上游 `wuhan_asr.py` 接 LoRA 时同样要剥。
@@ -113,8 +113,8 @@ pred: "language Chinese hubei北京的旧书市场在哪儿"
 
 | 路径 | 内容 |
 |---|---|
-| `outputs/lora_checkpoint-200.jsonl` | 591 条预测（已剥前缀） |
-| `outputs/lora_checkpoint-732.jsonl` | 同上 |
-| `outputs/lora_checkpoint-200.raw.jsonl` | 原始输出（带前缀，留证） |
+| `outputs/lora_checkpoint-200.jsonll` | 591 条预测（已剥前缀） |
+| `outputs/lora_checkpoint-732.jsonll` | 同上 |
+| `outputs/lora_checkpoint-200.raw.jsonll` | 原始输出（带前缀，留证） |
 | `reports/lora200_err_pairs.csv` | 266 个错误操作的类型/拼音判定 |
 | 远端 `output/char/v1-20261120-174027/` | LoRA 权重 + merge 后的 `output/merged/checkpoint-200` |
