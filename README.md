@@ -96,6 +96,7 @@ powershell -ExecutionPolicy Bypass -File tools/ops/start_all.ps1
 ```powershell
 tools\ops\start_all.ps1     # 起服务（+ 反向隧道，若有配置）
 tools\ops\status.ps1        # 全链路体检：8010 → ssh -R → 服务器 9000 → 公网
+tools\ops\watchdog.ps1      # 隧道看门狗：公网 502 时自动重建（演示前开着）
 tools\ops\stop_all.ps1      # 停全部，显存回落
 ```
 
