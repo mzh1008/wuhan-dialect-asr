@@ -21,6 +21,7 @@
 | 认证/限流/隐私/脱敏/攻击面 | [`安全合规说明.md`](安全合规说明.md) |
 | 验收当天怎么演示（6 分钟脚本） | [`现场演示脚本.md`](现场演示脚本.md) |
 | 对照评分细则的自查与扣分点 | [`验收自查报告.md`](验收自查报告.md) |
+| 师生反馈（教师试用意见，文字版） | [`reports/satisfaction.md`](reports/satisfaction.md) |
 | 连跑稳定性实测（20 条） | [`reports/stability_check.md`](reports/stability_check.md) |
 | 包里有什么、缺什么、怎么补模型 | [`交付说明.md`](交付说明.md) |
 | 已放弃的路线与中间实验 | [`reports/archive/`](reports/archive/) |
